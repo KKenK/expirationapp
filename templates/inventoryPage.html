@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Expiration Date Tracker</title>
+    </head>
+<body>
+    <main>
+        <h1>Inventory</h1>
+        <ul>
+            <li><button action="/addItem">Add New</button></li>
+            <li><button>Remove Selected</button></li>
+        </ul>
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <input type="checkbox" id="selectHeading">
+                        <label for="selectHeading"> Select </label>
+                    </th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Brand</th>
+                    <th>Expiration Date</th>
+                    <!-- Hide using CSS or single Col span titled 'actions' -->
+                    <!--<th>Edit</th><-->
+                    <th>Edit</th></t>
+                    <th>Delete</th>   
+                </tr>            
+            </thead>
+            <tbody>
+                <!-- Loop through the inventory data base and return items-->
+                {% for item in inventoryList %}
+                    <tr>
+                        <td><input type="checkbox" id="{{ item.id }}"></td>
+                        <td>{{ item.itemName }}</td>
+                        <td>{{ item.itemBrand }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.expirationDate }}</td>
+                        <td><a href="#">edit</a></td>
+                        <td><a href="#">delete</a></td>
+                    </tr>          
+                {% endfor %}
+            </tbody>
+        
+        </table>
+        
+        <!--
+        <ol>
+            <ul>
+                <li><input type="checkbox"></li>
+                <li> Item 1 name</li>
+                <li> Item 1 quatity</li>
+                <li> Item 1 expiration date</li>
+                <li><button> Edit </button></li>
+                <li><button> Remove </button></li>
+            </ul>
+        </ol>
+        <ol>
+            <ul>
+                <li><input type="checkbox"></li>
+                <li> Item 2 name</li>
+                <li> Item 2 quatity</li>
+                <li> Item 2 expiration date</li>
+                <li><button> Edit </button></li>
+                <li><button> Remove </button></li>
+            </ul>
+        </ol>        
+        <ol>
+            <ul>
+                <li><input type="checkbox"></li>
+                <li> Item 3 name</li>
+                <li> Item 3 quatity</li>
+                <li> Item 3 expiration date</li>
+                <li><button> Edit </button></li>
+                <li><button> Remove </button></li>
+            </ul>
+        </ol>
+        -->
+    </main>
+
+</body>
+
+</html>
