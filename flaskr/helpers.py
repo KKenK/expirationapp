@@ -19,4 +19,4 @@ def addItem(newItemDict):
     cur.execute("""
     INSERT INTO inventory(itemName, itemBrand, quantity, units, expirationDate) VALUES(?,?,?,?,?)
     """, (newItemDict["itemName"], newItemDict["itemBrand"], newItemDict["quantity"], newItemDict["units"], newItemDict["expirationDate"]))
-
+    db.commit()
