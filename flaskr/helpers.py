@@ -16,7 +16,7 @@ def addItem(newItemDict):
     """Takes in a dictionary of values for the new item e.g:
         addItem(dictionary)
     """
-    db.execute = cur.execute("""
-        INSERT INTO inventory VALUES("?,?,?,?,?")
-    """, newItemDict["itemName"], newItemDict["itemBrand"], newItemDict["quantity"], newItemDict["units"], newItemDict["expirationDate"])
+    cur.execute("""
+    INSERT INTO inventory(itemName, itemBrand, quantity, units, expirationDate) VALUES(?,?,?,?,?)
+    """, (newItemDict["itemName"], newItemDict["itemBrand"], newItemDict["quantity"], newItemDict["units"], newItemDict["expirationDate"]))
 
