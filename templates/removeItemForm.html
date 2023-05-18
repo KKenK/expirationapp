@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Remove Item</title>
+    </head>
+    <body>
+        <main>
+            <h1>Remove Item</h1>
+
+            <form action="/" method="post">
+                <fieldset>
+                    <legend>Please select the item you wish to remove:</legend>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Select</th>
+                                <th>Item</th>
+                                <th>Brand</th>
+                                <th>Quantity</th>
+                                <th>Expiration Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in inventoryList %}
+                                <tr>
+                                    <td><input type="radio" id="{{ item.id }}" name="item" value="{{ item.id }}"></td>
+                                    <td>{{ item.itemName}}</td>
+                                    <td>{{ item.itemBrand }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ item.expirationDate }}</td>
+                                </tr>
+                            {% endfor %}
+
+                        </tbody>
+                    </table>
+                </fieldset>
+                <button type="submit">Remove item</button>
+            </form>
+            <div>
+                <a href="/">Return</a>
+            </div>
+        </main>
+
+    </body>
+</html>
