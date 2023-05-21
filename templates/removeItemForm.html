@@ -21,16 +21,18 @@
                                 <th>Brand</th>
                                 <th>Quantity</th>
                                 <th>Expiration Date</th>
+                                <th>Expires In</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for item in inventoryList %}
                                 <tr>
-                                    <td><input type="radio" id="{{ item.id }}" name="item" value="{{ item.id }}"></td>
-                                    <td>{{ item.itemName}}</td>
-                                    <td>{{ item.itemBrand }}</td>
-                                    <td>{{ item.quantity }}</td>
-                                    <td>{{ item.expirationDate }}</td>
+                                    <td><input type="radio" id="{{ item.id }}" name="itemId" value="{{ item.id }}"></td>
+                                    <td>{{ item["itemName"] }}</td>
+                                    <td>{{ item["itemBrand"] }}</td>
+                                    <td>{{ item["quantity"] }}</td>
+                                    <td>{{ item["expirationDate"] }}</td>
+                                    <td> {{ item["daysTilExpiration"] }} days</td>
                                 </tr>
                             {% endfor %}
 

@@ -1,25 +1,39 @@
 from flask import Flask, request, render_template
 from markupsafe import escape
-from flaskr.helpers import inventory, addItem
+from flaskr.helpers import inventory, addDaysTilExpiration, addItem, removeItem
 
 # Configure application
 app = Flask(__name__)
 
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/", methods=["GET"])
 def inventoryPage():
     
     # Query the database to return the user's inventory.
     inventoryList = inventory()
     
-    if request.method=="POST":
-        """Item has successfully been removed"""
-        return render_template("inventoryPage.html", inventoryList = inventoryList)
-
-    else:
-        return render_template("inventoryPage.html", inventoryList = inventoryList)
+    # Convert inventoryList to list type and add the number of days until expiration to each.
+    inventoryList = addDaysTilExpiration(inventoryList)
     
+    return render_template("inventoryPage.html", inventoryList = inventoryList)
 
+  
+@app.route("/", methods=["POST"])
+def itemRemovedInventoryPage():
+        """Item has successfully been removed"""
+        
+        inventoryList = inventory()
+        
+        # Convert inventoryList to list type and add the number of days until expiration to each.
+        inventoryList = addDaysTilExpiration(inventoryList)
+        
+        # Remove the item selected from the database
+        removeItem(request.form.get("itemId"))
+
+        # Requery the database for the amended inventory
+        inventoryList = inventory()
+
+        return render_template("inventoryPage.html", inventoryList = inventoryList)
     
 @app.route("/addItem", methods=["GET"])
 def addItemPage():
@@ -48,5 +62,8 @@ def removeItemPage():
     
     # Query the database to return the user's inventory.
     inventoryList = inventory()
-    
-    return render_template("removeItemPage.html", inventoryList= inventoryList)
+
+    # Convert inventoryList to list type and add the number of days until expiration to each.
+    inventoryList = addDaysTilExpiration(inventoryList)
+       
+    return render_template("removeItemForm.html", inventoryList= inventoryList)
