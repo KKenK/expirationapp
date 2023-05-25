@@ -26,12 +26,10 @@ def removeItem(itemId):
     cur.execute("DELETE FROM inventory WHERE id =(?)", itemId)
     db.commit()
 
-def daysTilExpiration(itemId):
+def daysTilExpiration(expirationDate):
     """Calculates the number of days remaining for an item in the inventory:
         daysRemainingTilExpiration(<int>)
     """
-    expirationDate= cur.execute("SELECT expirationDate FROM inventory WHERE id = ?", str(itemId)).fetchone()[0]
-
     expirationDate = expirationDate.split("-", 2)
 
     year = int(expirationDate[0])
@@ -64,7 +62,7 @@ def addDaysTilExpiration(inventoryList):
     
     # Loop through each item adding remaining until expiration
     for item in newInventoryList:
-        item["daysTilExpiration"] = daysTilExpiration(item["id"])
+        item["daysTilExpiration"] = daysTilExpiration(item["expirationDate"])
     
     return newInventoryList
 
