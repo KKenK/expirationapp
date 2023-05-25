@@ -26,7 +26,28 @@ def removeItem(itemId):
     cur.execute("DELETE FROM inventory WHERE id =(?)", itemId)
     db.commit()
 
-def daysTilExpiration(expirationDate):
+def addDaysUntilExpiration(inventoryList):
+    """Read the sqlite3.Row object into a dictionary,
+    addDaysTilExpiration(<sqlite3.Row object>)"""
+    
+    newInventoryList = []
+
+    # Read the sqlite3.Row object into a list of nested dictionaries
+    for item in range(0,len(inventoryList)):
+        newInventoryList.append({"id": inventoryList[item]["id"],
+                        "itemName": inventoryList[item]["itemName"],
+                        "itemBrand": inventoryList[item]["itemBrand"] ,
+                        "quantity": inventoryList[item]["quantity"],
+                        "units": inventoryList[item]["units"],
+                        "expirationDate": inventoryList[item]["expirationDate"]}) 
+    
+    # Loop through each item adding remaining until expiration
+    for item in newInventoryList:
+        item["daysTilExpiration"] = calculateDaysUntilExpiration(item["expirationDate"])
+    
+    return newInventoryList
+
+def calculateDaysUntilExpiration(expirationDate):
     """Calculates the number of days remaining for an item in the inventory:
         daysRemainingTilExpiration(<int>)
     """
@@ -44,26 +65,4 @@ def daysTilExpiration(expirationDate):
     daysTilExpiration = expirationDate - currentDate
 
     return daysTilExpiration.days
-
-def addDaysTilExpiration(inventoryList):
-    """Read the sqlite3.Row object into a dictionary,
-    addDaysTilExpiration(<sqlite3.Row object>)"""
-    
-    newInventoryList = []
-
-    # Read the sqlite3.Row object into a list of nested dictionaries
-    for item in range(0,len(inventoryList)):
-        newInventoryList.append({"id": inventoryList[item]["id"],
-                        "itemName": inventoryList[item]["itemName"],
-                        "itemBrand": inventoryList[item]["itemBrand"] ,
-                        "quantity": inventoryList[item]["quantity"],
-                        "units": inventoryList[item]["units"],
-                        "expirationDate": inventoryList[item]["expirationDate"]}) 
-    
-    # Loop through each item adding remaining until expiration
-    for item in newInventoryList:
-        item["daysTilExpiration"] = daysTilExpiration(item["expirationDate"])
-    
-    return newInventoryList
-
 
