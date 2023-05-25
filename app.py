@@ -64,6 +64,6 @@ def removeItemPage():
     inventoryList = inventory()
 
     # Convert inventoryList to list type and add the number of days until expiration to each.
-    inventoryList = addDaysUntilTilExpiration(inventoryList)
+    inventoryList = addDaysUntilExpiration(inventoryList)
        
     return render_template("removeItemForm.html", inventoryList= inventoryList)
