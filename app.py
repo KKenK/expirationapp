@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template
 from markupsafe import escape
-from flaskr.helpers import inventory, addDaysTilExpiration, addItem, removeItem
+from flaskr.helpers import inventory, addDaysUntilExpiration, addItem, removeItem
 
 # Configure application
 app = Flask(__name__)
@@ -13,7 +13,7 @@ def inventoryPage():
     inventoryList = inventory()
     
     # Convert inventoryList to list type and add the number of days until expiration to each.
-    inventoryList = addDaysTilExpiration(inventoryList)
+    inventoryList = addDaysUntilExpiration(inventoryList)
     
     return render_template("inventoryPage.html", inventoryList = inventoryList)
 
@@ -25,7 +25,7 @@ def itemRemovedInventoryPage():
         inventoryList = inventory()
         
         # Convert inventoryList to list type and add the number of days until expiration to each.
-        inventoryList = addDaysTilExpiration(inventoryList)
+        inventoryList = addDaysUntilExpiration(inventoryList)
         
         # Remove the item selected from the database
         removeItem(request.form.get("itemId"))
@@ -64,6 +64,6 @@ def removeItemPage():
     inventoryList = inventory()
 
     # Convert inventoryList to list type and add the number of days until expiration to each.
-    inventoryList = addDaysTilExpiration(inventoryList)
+    inventoryList = addDaysUntilTilExpiration(inventoryList)
        
     return render_template("removeItemForm.html", inventoryList= inventoryList)
