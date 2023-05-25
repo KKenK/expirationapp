@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+    
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Remove Item Confirmation</title>
+    </head>
+
+    <body>
+
+        <header>
+
+            <h1>Please Confirm Item Removal</h1>
+        
+        </header>
+        
+        <main>
+        
+            <h2>Are you sure you want to remove item:</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Brand</th>
+                        <th>Quantity</th>                    
+                        <th>Expiration Date</th>
+                        <th>Expires In</th>
+                    </tr>            
+                </thead>
+                <tbody>
+                        <tr>
+                            <td>{{ item["itemName"] }}</td>
+                            <td>{{ item["itemBrand"] }}</td>
+                            <td>{{ item["quantity"] }}</td>
+                            <td>{{ item["expirationDate"] }}</td>
+                            <td> {{ item["daysTilExpiration"] }} days</td>
+                        </tr>          
+                </tbody>         
+            </table>
+
+        </main>    
+    
+    </body>
+    
+</html>
