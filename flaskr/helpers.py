@@ -74,6 +74,15 @@ def addItem(newItemDict):
     """, (newItemDict["itemName"], newItemDict["itemBrand"], newItemDict["quantity"], newItemDict["units"], newItemDict["expirationDate"]))
     db.commit()
 
+def editItem(quantity, expirationDate, itemId):
+    """Edit the expiration date or the quantity of an already existing item"""
+    cur.execute("""UPDATE inventory SET quantity = (?),
+                                        expirationDate= (?)
+                                        WHERE id = (?)
+                """,(quantity, expirationDate, itemId,))
+    db.commit()
+
+
 def removeItem(itemId):
     """Removes the item with the corresponding argument id from inventory.db"""
     

@@ -10,7 +10,7 @@
         <h1>Inventory</h1>
         <ul>
             <li><a href="/addItem">Add New</a></li>
-            <li><a href="/removeItem">Remove Item</a></li>
+            <button type="submit" form="itemSelectForm">Remove Selected</button>
         </ul>
         <table>
             <thead>
@@ -32,18 +32,20 @@
             </thead>
             <tbody>
                 <!-- Loop through the inventory data base and return items-->
-                {% for item in inventoryList %}
-                    <tr>
-                        <td><input type="checkbox" id="{{ item['id'] }}"></td>
-                        <td>{{ item["itemName"] }}</td>
-                        <td>{{ item["itemBrand"] }}</td>
-                        <td>{{ item["quantity"] }}</td>
-                        <td>{{ item["expirationDate"] }}</td>
-                        <td> {{ item["daysTilExpiration"] }} days</td>
-                        <td><a href="#">edit</a></td>
-                        <td><a href="/removeSingleItem/{{ item['id'] }}">delete</a></td>
-                    </tr>          
-                {% endfor %}
+                <form action="/removeSelected" method="post" id="itemSelectForm">
+                    {% for item in inventoryList %}
+                        <tr>
+                            <td><input type="checkbox" name="select{{ item['id'] }}" value="{{ item['id'] }}"></td>
+                            <td>{{ item["itemName"] }}</td>
+                            <td>{{ item["itemBrand"] }}</td>
+                            <td>{{ item["quantity"] }}</td>
+                            <td>{{ item["expirationDate"] }}</td>
+                            <td> {{ item["daysTilExpiration"] }} days</td>
+                            <td><a href="/editItem/{{ item['id'] }}">edit</a></td>
+                            <td><a href="/removeSingleItem/{{ item['id'] }}">delete</a></td>
+                        </tr>          
+                    {% endfor %}
+                </form>
             </tbody>
         
         </table>

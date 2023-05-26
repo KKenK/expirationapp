@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template
 from markupsafe import escape
-from flaskr.helpers import inventoryDisplay, itemDisplay, addItem, removeItem
+from flaskr.helpers import inventoryDisplay, itemDisplay, addItem, editItem, removeItem
 
 # Configure application
 app = Flask(__name__)
@@ -73,7 +73,7 @@ def itemRemovalSuccessPage():
     # Remove the item selected from the database
     removeItem(request.form.get("itemId"))
     
-    return render_template("removeItemSuccess.html")
+    return render_template("removeItemSuccessful.html")
 
 @app.route("/editItem/<int:itemId>")
 def editItemPage(itemId):
@@ -83,3 +83,12 @@ def editItemPage(itemId):
     item = itemDisplay(itemId)
 
     return render_template("editItemForm.html", item=item)
+
+@app.route("/editSuccess", methods=["POST"])
+def itemEditSuccess():
+    
+    editItem(itemId=request.form.get("itemId"),
+            expirationDate=request.form.get("expirationDate"),
+            quantity=request.form.get("quantity"))
+     
+    return render_template("editItemSuccessful.html")
