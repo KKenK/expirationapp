@@ -11,13 +11,13 @@
 
         <header>
 
-            <h1>Please Confirm Item Removal</h1>
+            <h1>Delete Item Confirmation</h1>
         
         </header>
         
         <main>
         
-            <h2>Are you sure you want to remove item:</h2>
+            <h3>Are you sure you want to remove item:</h3>
             
             <table>
                 <thead>
@@ -39,9 +39,17 @@
                         </tr>          
                 </tbody>         
             </table>
-
+        
+            <form action="/itemRemovedSuccessfully" method="post">
+            
+                <input type="hidden" name= itemId value="{{ item['id'] }}">
+            
+                <button type="submit">Remove Item</button>
+            
+            </form>
+        
         </main>    
-    
+
     </body>
     
 </html>

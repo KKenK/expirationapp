@@ -34,14 +34,14 @@
                 <!-- Loop through the inventory data base and return items-->
                 {% for item in inventoryList %}
                     <tr>
-                        <td><input type="checkbox" id="{{ item.id }}"></td>
+                        <td><input type="checkbox" id="{{ item['id'] }}"></td>
                         <td>{{ item["itemName"] }}</td>
                         <td>{{ item["itemBrand"] }}</td>
                         <td>{{ item["quantity"] }}</td>
                         <td>{{ item["expirationDate"] }}</td>
                         <td> {{ item["daysTilExpiration"] }} days</td>
                         <td><a href="#">edit</a></td>
-                        <td><a href="#">delete</a></td>
+                        <td><a href="/removeSingleItem/{{ item['id'] }}">delete</a></td>
                     </tr>          
                 {% endfor %}
             </tbody>

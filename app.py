@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template
 from markupsafe import escape
-from flaskr.helpers import inventory, addDaysUntilExpiration, addItem, removeItem
+from flaskr.helpers import inventoryDisplay, itemDisplay, addItem, removeItem
 
 # Configure application
 app = Flask(__name__)
@@ -9,12 +9,9 @@ app = Flask(__name__)
 @app.route("/", methods=["GET"])
 def inventoryPage():
     
-    # Query the database to return the user's inventory.
-    inventoryList = inventory()
-    
-    # Convert inventoryList to list type and add the number of days until expiration to each.
-    inventoryList = addDaysUntilExpiration(inventoryList)
-    
+    # Return the users inventory
+    inventoryList = inventoryDisplay()
+       
     return render_template("inventoryPage.html", inventoryList = inventoryList)
 
   
@@ -22,16 +19,13 @@ def inventoryPage():
 def itemRemovedInventoryPage():
         """Item has successfully been removed"""
         
-        inventoryList = inventory()
-        
-        # Convert inventoryList to list type and add the number of days until expiration to each.
-        inventoryList = addDaysUntilExpiration(inventoryList)
+        inventoryList = inventoryDisplay()
         
         # Remove the item selected from the database
         removeItem(request.form.get("itemId"))
 
         # Requery the database for the amended inventory
-        inventoryList = inventory()
+        inventoryList = inventoryDisplay()
 
         return render_template("inventoryPage.html", inventoryList = inventoryList)
     
@@ -60,10 +54,32 @@ def successPage():
 @app.route("/removeItem", methods=["GET"])
 def removeItemPage():
     
-    # Query the database to return the user's inventory.
-    inventoryList = inventory()
-
-    # Convert inventoryList to list type and add the number of days until expiration to each.
-    inventoryList = addDaysUntilExpiration(inventoryList)
+    # Return the users inventory.
+    inventoryList = inventoryDisplay()
        
     return render_template("removeItemForm.html", inventoryList= inventoryList)
+
+@app.route("/removeSingleItem/<int:itemId>")
+def removeSingleItemPage(itemId):
+    # Remove item via its delete link
+    item = itemDisplay(itemId)
+
+    return render_template("removeSingleItem.html", item=item)
+
+@app.route("/itemRemovedSuccessfully", methods=["POST"])
+def itemRemovalSuccessPage():
+    """Remove item and display removal success page"""
+    
+    # Remove the item selected from the database
+    removeItem(request.form.get("itemId"))
+    
+    return render_template("removeItemSuccess.html")
+
+@app.route("/editItem/<int:itemId>")
+def editItemPage(itemId):
+    """Form for editing an items quantity"""
+    
+    # Return the item to be displayed
+    item = itemDisplay(itemId)
+
+    return render_template("editItemForm.html", item=item)

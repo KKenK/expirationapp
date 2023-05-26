@@ -6,11 +6,64 @@ db.row_factory = sqlite3.Row
 cur = db.cursor()
 
 
-def inventory():
-    """Return a list of items in the users inventory"""
-    inventoryList = cur.execute("SELECT * FROM inventory ORDER BY expirationDate").fetchall()
+def inventoryDisplay():
+    """Create a list of the inventory data to be displayed"""
+    
+    inventoryList = lookupInventory()
+    
+    inventoryDisplay = []
 
-    return inventoryList
+    # Read the sqlite3.Row object into a list of nested dictionaries
+    for item in inventoryList:
+
+        itemDict = createItemDict(item)
+  
+        itemDict["daysTilExpiration"] = calculateDaysUntilExpiration(item["expirationDate"])
+
+        inventoryDisplay.append(itemDict)
+ 
+    return inventoryDisplay
+
+def itemDisplay(itemId):
+    """Create a dictionary for the item to be display"""
+    
+    itemRow = lookupItemByID(itemId)
+
+    itemDict = createItemDict(itemRow)
+
+    itemDict["daysTilExpiration"] = calculateDaysUntilExpiration(itemDict["expirationDate"])
+
+    return itemDict
+
+
+def createItemDict(itemObject):
+    """Read a row object into a dictionary"""
+    
+    itemDict= {"id": itemObject["id"],
+                "itemName": itemObject["itemName"],
+                "itemBrand": itemObject["itemBrand"] ,
+                "quantity": itemObject["quantity"],
+                "units": itemObject["units"],
+                "expirationDate": itemObject["expirationDate"],
+                } 
+    
+    return itemDict
+
+def lookupInventory():
+    """Query the inventory database and return a tuple of Row objects"""
+    
+    inventoryRowObjectsTuple = cur.execute("SELECT * FROM inventory ORDER BY expirationDate").fetchall() 
+
+    return inventoryRowObjectsTuple
+
+def lookupItemByID(itemId):
+    """Takes in an item Id as an argument and queries the inventory database, returning an item with the
+        matching Id
+        lookupItemById(<int>)
+    """
+    itemRow = cur.execute("SELECT * FROM inventory WHERE id =(?)", (itemId,)).fetchone()
+
+    return itemRow
 
 def addItem(newItemDict):
     """Takes in a dictionary of values for the new item e.g:
@@ -23,29 +76,10 @@ def addItem(newItemDict):
 
 def removeItem(itemId):
     """Removes the item with the corresponding argument id from inventory.db"""
-    cur.execute("DELETE FROM inventory WHERE id =(?)", itemId)
+    
+    cur.execute("DELETE FROM inventory WHERE id =(?)", (itemId,))
+    
     db.commit()
-
-def addDaysUntilExpiration(inventoryList):
-    """Read the sqlite3.Row object into a dictionary,
-    addDaysTilExpiration(<sqlite3.Row object>)"""
-    
-    newInventoryList = []
-
-    # Read the sqlite3.Row object into a list of nested dictionaries
-    for item in range(0,len(inventoryList)):
-        newInventoryList.append({"id": inventoryList[item]["id"],
-                        "itemName": inventoryList[item]["itemName"],
-                        "itemBrand": inventoryList[item]["itemBrand"] ,
-                        "quantity": inventoryList[item]["quantity"],
-                        "units": inventoryList[item]["units"],
-                        "expirationDate": inventoryList[item]["expirationDate"]}) 
-    
-    # Loop through each item adding remaining until expiration
-    for item in newInventoryList:
-        item["daysTilExpiration"] = calculateDaysUntilExpiration(item["expirationDate"])
-    
-    return newInventoryList
 
 def calculateDaysUntilExpiration(expirationDate):
     """Calculates the number of days remaining for an item in the inventory:
