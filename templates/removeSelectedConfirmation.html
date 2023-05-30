@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Expiration Tracker- Remove Items</title>
+    </head>
+
+    <body>
+        <h1>Remove Items Confirmation</h1>
+        <p>Are you sure you want to remove the following items:</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <!-- Hide Id column-->
+                    <th>Id</th>
+                    <th>Name</th>
+                    <th>Brand</th>
+                    <th>Quantity</th>
+                    <th>Expiration Date</th>
+                    <th>Expires In</th>    
+                </tr>
+            </thead>
+            <tbody>
+                <form action="/selectedItemsRemovedSuccessfully" method="post" id="removeItems">
+                    {% for item in selectedItemsList %}
+                    <tr>
+                        <td>
+                            <input type="hidden" name="item{{ item['id'] }}" 
+                                    id=" {{ item['id'] }}" value="{{ item['id'] }}">
+                        </td>
+                        <td>{{ item["itemName"] }}</td>
+                        <td>{{ item["itemBrand"] }}</td>
+                        <td>{{ item["quantity"] }}</td>
+                        <td>{{ item["expirationDate"] }}</td>
+                        <td> {{ item["daysTilExpiration"] }} days</td>
+                    </tr>     
+                    {% endfor %}                    
+                </form>         
+
+            </tbody>        
+
+        </table>
+
+        <button type="submit" form="removeItems">Remove items</button>
+        <div>
+            <a href="/">Return</a>
+        </div>
+    </body>
+
+</html>

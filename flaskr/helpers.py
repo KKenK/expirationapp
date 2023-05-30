@@ -74,6 +74,8 @@ def addItem(newItemDict):
     """, (newItemDict["itemName"], newItemDict["itemBrand"], newItemDict["quantity"], newItemDict["units"], newItemDict["expirationDate"]))
     db.commit()
 
+    return
+
 def editItem(quantity, expirationDate, itemId):
     """Edit the expiration date or the quantity of an already existing item"""
     cur.execute("""UPDATE inventory SET quantity = (?),
@@ -82,6 +84,7 @@ def editItem(quantity, expirationDate, itemId):
                 """,(quantity, expirationDate, itemId,))
     db.commit()
 
+    return
 
 def removeItem(itemId):
     """Removes the item with the corresponding argument id from inventory.db"""
@@ -90,6 +93,16 @@ def removeItem(itemId):
     
     db.commit()
 
+    return
+
+def removeMultipleItems(itemIdTuple):
+    """Removes multiple items with the corresponding argument id from inventory.db"""
+    
+    for itemId in itemIdTuple:
+        removeItem(itemId)
+    
+    return
+   
 def calculateDaysUntilExpiration(expirationDate):
     """Calculates the number of days remaining for an item in the inventory:
         daysRemainingTilExpiration(<int>)

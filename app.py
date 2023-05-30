@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template
 from markupsafe import escape
-from flaskr.helpers import inventoryDisplay, itemDisplay, addItem, editItem, removeItem
+from flaskr.helpers import inventoryDisplay, itemDisplay, addItem, editItem, removeItem, removeMultipleItems
 
 # Configure application
 app = Flask(__name__)
@@ -14,7 +14,6 @@ def inventoryPage():
        
     return render_template("inventoryPage.html", inventoryList = inventoryList)
 
-  
 @app.route("/", methods=["POST"])
 def itemRemovedInventoryPage():
         """Item has successfully been removed"""
@@ -28,7 +27,7 @@ def itemRemovedInventoryPage():
         inventoryList = inventoryDisplay()
 
         return render_template("inventoryPage.html", inventoryList = inventoryList)
-    
+ 
 @app.route("/addItem", methods=["GET"])
 def addItemPage():
 
@@ -49,8 +48,8 @@ def successPage():
     # Add the new item to the database.
     addItem(newItem)
 
-    return render_template("successPage.html")
-
+    return render_template("addItemSuccessful.html")
+"""
 @app.route("/removeItem", methods=["GET"])
 def removeItemPage():
     
@@ -58,6 +57,30 @@ def removeItemPage():
     inventoryList = inventoryDisplay()
        
     return render_template("removeItemForm.html", inventoryList= inventoryList)
+"""
+@app.route("/removeSelected", methods=["POST"])
+def removeSelecteItemsPage():
+    
+    selectedItemIdList = [itemId for itemId in request.form.values()]
+        
+    selectedItemList = []    
+    
+    for item in selectedItemIdList:
+        selectedItemList.append(itemDisplay(item))
+
+    return render_template("removeSelectedConfirmation.html", selectedItemsList=selectedItemList)
+
+@app.route("/selectedItemsRemovedSuccessfully", methods=["POST"])
+def selectedItemsRemovedSuccessPage():
+    """Remove selected items from the database and display the success page"""
+    selectedItemIds = (itemId for itemId in request.form.values())
+
+    print(selectedItemIds)
+
+    removeMultipleItems(selectedItemIds)
+
+    return render_template("removeItemSuccessful.html")
+
 
 @app.route("/removeSingleItem/<int:itemId>")
 def removeSingleItemPage(itemId):

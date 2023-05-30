@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width">
@@ -35,7 +35,10 @@
                 <form action="/removeSelected" method="post" id="itemSelectForm">
                     {% for item in inventoryList %}
                         <tr>
-                            <td><input type="checkbox" name="select{{ item['id'] }}" value="{{ item['id'] }}"></td>
+                            <td>
+                                <input type="checkbox" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
+                                <label for="selectId">Select</label>
+                            </td>
                             <td>{{ item["itemName"] }}</td>
                             <td>{{ item["itemBrand"] }}</td>
                             <td>{{ item["quantity"] }}</td>
