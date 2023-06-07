@@ -1,9 +1,11 @@
 import os
+from flask import Flask, request, render_template
+from markupsafe import escape
+#from helpers import inventoryDisplay, itemDisplay, addItem, editItem, removeItem, removeMultipleItems
 
-from flask import Flask
-
+# The application factory function.
 def create_app(test_config=None):
-    # Create and configure the a
+    """Create and configure the app"""
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
         SECRET_KEY='dev',
@@ -11,21 +13,21 @@ def create_app(test_config=None):
     )
 
     if test_config is None:
-        # Load the instance config, if it exists, when not testing
+        # Load the instance config file in the instance folder, if it exists, when not testing
         app.config.from_pyfile('config.py', silent=True)
     else:
         # Load the test config if passed in
         app.config.from_mapping(test_config)
     
     # ensure the instance folder exists
-    try:
-        os.makedirs(app.instance_path)
-    except OSError:
-        pass
+    if not os.path.exists(app.instance_path):
+        os.makedirs(app.instance_path) 
+   
+    from . import db
+    db.init_app(app)
     
-    # a simple page that says hello
-    @app.route('/')
-    def test():
-        return 'Test successful!'
-    
+    # Import and register the inventory blueprint
+    from . import inventory
+    app.register_blueprint(inventory.bp)
+
     return app
