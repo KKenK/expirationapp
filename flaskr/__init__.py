@@ -38,4 +38,5 @@ def create_app(test_config=None):
     from . import blueprintRemoveSelectedItems
     app.register_blueprint(blueprintRemoveSelectedItems.bp)
 
+    # Import and register the editItem blueprint
     return app

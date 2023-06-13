@@ -1,4 +1,4 @@
-from .helpers import itemDisplay, removeMultipleItems, removeItem
+from .helpers import itemDisplay, removeMultipleItems
 
 from flask import (
     Blueprint, render_template, request
@@ -29,3 +29,9 @@ def selectedItemsRemovedSuccessPage():
     return render_template("removeItemSuccessful.html")
 
 
+@bp.route("/<int:itemId>")
+def removeSingleItemPage(itemId):
+    # Remove item via its delete link
+    item = itemDisplay(itemId)
+
+    return render_template("removeSingleItem.html", item=item)
