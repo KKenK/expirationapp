@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Expiration Date Tracker</title>
+    </head>
+<body>
+    <main>
+        <h1>Inventory</h1>
+        <ul>
+            <li><a href="/addItem">Add New</a></li>
+            <button type="submit" form="itemSelectForm">Remove Selected</button>
+        </ul>
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <input type="checkbox" id="selectHeading">
+                        <label for="selectHeading"> Select </label>
+                    </th>
+                    <th>Item</th>
+                    <th>Brand</th>
+                    <th>Quantity</th>                    
+                    <th>Expiration Date</th>
+                    <th>Expires In</th>
+                    <!-- Hide using CSS or single Col span titled 'actions' -->
+                    <!--<th>Edit</th><-->
+                    <th>Edit</th>
+                    <th>Delete</th>   
+                </tr>            
+            </thead>
+            <tbody>
+                <!-- Loop through the inventory data base and return items-->
+                <form action="/removeSelected/" method="post" id="itemSelectForm">
+                    {% for item in inventoryList %}
+                        <tr>
+                            <td>
+                                <input type="checkbox" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
+                                <label for="selectId">Select</label>
+                            </td>
+                            <td>{{ item["itemName"] }}</td>
+                            <td>{{ item["itemBrand"] }}</td>
+                            <td>{{ item["quantity"] }}</td>
+                            <td>{{ item["expirationDate"] }}</td>
+                            <td> {{ item["daysTilExpiration"] }} days</td>
+                            <td><a href="/editItem/{{ item['id'] }}">edit</a></td>
+                            <td><a href="/removeSingleItem/{{ item['id'] }}">delete</a></td>
+                        </tr>          
+                    {% endfor %}
+                </form>
+            </tbody>
+        
+        </table>
+        
+        <!--
+        <ol>
+            <ul>
+                <li><input type="checkbox"></li>
+                <li> Item 1 name</li>
+                <li> Item 1 quatity</li>
+                <li> Item 1 expiration date</li>
+                <li><button> Edit </button></li>
+                <li><button> Remove </button></li>
+            </ul>
+        </ol>
+        <ol>
+            <ul>
+                <li><input type="checkbox"></li>
+                <li> Item 2 name</li>
+                <li> Item 2 quatity</li>
+                <li> Item 2 expiration date</li>
+                <li><button> Edit </button></li>
+                <li><button> Remove </button></li>
+            </ul>
+        </ol>        
+        <ol>
+            <ul>
+                <li><input type="checkbox"></li>
+                <li> Item 3 name</li>
+                <li> Item 3 quatity</li>
+                <li> Item 3 expiration date</li>
+                <li><button> Edit </button></li>
+                <li><button> Remove </button></li>
+            </ul>
+        </ol>
+        -->
+    </main>
+
+</body>
+
+</html>

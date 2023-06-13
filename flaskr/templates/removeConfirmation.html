@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Expiration Tracker- Remove Items</title>
+    </head>
+
+    <body>
+        <h1>Remove Items Confirmation</h1>
+        <p>Are you sure you want to remove the following items:</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Brand</th>
+                    <th>Quantity</th>
+                    <th>Expiration Date</th>
+                    <th>Expires In</th>                    
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in removalList %}
+                <tr>
+                    <td>{{ item.itemName }}</td>
+                    <td>{{ item.itemBrand }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.expirationDate }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+    </body>
+
+</html>

@@ -20,14 +20,22 @@ def create_app(test_config=None):
         app.config.from_mapping(test_config)
     
     # ensure the instance folder exists
-    if not os.path.exists(app.instance_path):
+    if os.path.exists(app.instance_path) is False:
         os.makedirs(app.instance_path) 
    
     from . import db
     db.init_app(app)
     
     # Import and register the inventory blueprint
-    from . import inventory
-    app.register_blueprint(inventory.bp)
+    from . import blueprintInventory
+    app.register_blueprint(blueprintInventory.bp)
+
+    # Import and register the addItem blueprint
+    from . import blueprintAddItem
+    app.register_blueprint(blueprintAddItem.bp)
+
+    # Import and register the removeSelected blueprint
+    from . import blueprintRemoveSelectedItems
+    app.register_blueprint(blueprintRemoveSelectedItems.bp)
 
     return app

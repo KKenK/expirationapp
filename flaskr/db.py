@@ -13,11 +13,9 @@ def get_db():
 
     return g.db
 
-
-
 def close_db(e=None):
 
-    if g.db is not None:
+    if 'db' in g:
         g.db.close()
 
 def init_db():

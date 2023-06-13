@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Edit Item</title>
+
+    </head>
+
+    <body>
+
+        <header>
+
+            <h1>Edit Item: {{ item["id"] }}</h1>
+
+        </header>
+
+        <main>
+
+            <form action="/editSuccess" method="post">
+                <div>
+                    <input type="hidden" name="itemId" value="{{ item['id'] }}">
+                </div>
+                <div>
+                    <label for="itemName">Name:</label>
+                    <input type="text" name="itemName" id="itemName" placeholder="{{ item['itemName'] }}" 
+                            value ="{{ item['itemName'] }}" required disabled>
+                </div>
+                <div>
+                    <label for="itemBrand">Brand:</label>
+                    <input name="itemBrand" id="itemBrand" value="{{ item['itemBrand'] }}" required disabled>
+                </div>
+                <div>
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" name="quantity" id="quantity" value="{{ item['quantity'] }}" min="1" required>
+                </div>
+                <div>
+                    <label for="units">Units:</label>
+                    <input name="units" id="units" value="{{ item['units'] }}" required disabled>
+                </div>
+                <div>
+                    <label for="expirationDate">Expiration Date:</label>
+                    <input type="date" name="expirationDate" id="expirationDate" value="{{ item['expirationDate'] }}" required>
+                </div>
+                <button type="submit">Amend Item</button>
+                <button type="reset">Reset</button>
+            </form>
+                        
+            <div>
+                <a href="/editSuccess">Return</a>
+            </div>
+           
+         </main>
+    
+    </body>
+
+</html>

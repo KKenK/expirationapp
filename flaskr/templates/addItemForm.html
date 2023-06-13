@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <meta title="Add Item">
+    </head>
+    <body>
+        
+        <header>
+            
+            <h1>New Item</h1>
+        
+        </header>
+
+        <main>
+            
+            <form action="success" method="post">
+                <div>
+                    <label for="itemName">Name:</label>
+                    <input type="text" name="itemName" id="itemName" placeholder="e.g. Butter" required>
+                </div>
+                <div>
+                    <label for="itemBrand">Brand:</label>
+                    <input name="itemBrand" id="itemBrand" placeholder="e.g. Tesco" required>
+                </div>
+                <div>
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" name="quantity" id="quantity" placeholder="Enter numerical value" min="1" required>
+                </div>
+                <div>
+                    <label for="units">Units:</label>
+                    <select name="units" id="units">     
+                        <option value="grams">grams</option>
+                        <option value="millilitres">millilitres</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="expirationDate">Expiration Date:</label>
+                    <input type="date" name="expirationDate" id="expirationDate" required>
+                </div>
+                <button type="submit">Submit</button>
+                <button type="reset">Reset</button>
+            </form>
+            
+            <div>
+                <a href="/">Return</a>
+            </div>
+
+        </main>
+
+    </body>
+    </html>
