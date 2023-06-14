@@ -20,7 +20,7 @@ def create_app(test_config=None):
         app.config.from_mapping(test_config)
     
     # ensure the instance folder exists
-    if os.path.exists(app.instance_path) is False:
+    if not os.path.exists(app.instance_path):
         os.makedirs(app.instance_path) 
    
     from . import db
@@ -39,4 +39,7 @@ def create_app(test_config=None):
     app.register_blueprint(blueprintRemoveSelectedItems.bp)
 
     # Import and register the editItem blueprint
+    from . import blueprintEditItem
+    app.register_blueprint(blueprintEditItem.bp)
+    
     return app

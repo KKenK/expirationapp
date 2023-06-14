@@ -1,7 +1,7 @@
 from .helpers import inventoryDisplay
 
 from flask import (
-    Blueprint, flash, g, redirect, render_template, request, url_for
+    Blueprint, render_template
 )
 
 bp = Blueprint('blueprintInventory', __name__)
