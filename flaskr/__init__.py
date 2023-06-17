@@ -1,7 +1,6 @@
 import os
 from flask import Flask, request, render_template
 from markupsafe import escape
-#from helpers import inventoryDisplay, itemDisplay, addItem, editItem, removeItem, removeMultipleItems
 
 # The application factory function.
 def create_app(test_config=None):

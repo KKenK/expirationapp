@@ -1,4 +1,4 @@
-from .helpers import addItem
+from . import helpers
 
 from flask import (
     Blueprint, render_template, request
@@ -24,6 +24,6 @@ def successPage():
         }
 
     # Add the new item to the database.
-    addItem(newItem)
+    helpers.itemAdder.addItem(newItem)
 
     return render_template('addItemSuccessful.html')

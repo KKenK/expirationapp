@@ -1,4 +1,4 @@
-from .helpers import itemDisplay, editItem
+from . import helpers
 
 from flask import (
     Blueprint, render_template, request
@@ -6,20 +6,24 @@ from flask import (
 
 bp = Blueprint('blueprintEditItem', __name__, url_prefix='/editItem')
 
-@bp.route("/<int:itemId>")
+@bp.route('/<int:itemId>')
 def editItemPage(itemId):
     """Form for editing an items quantity"""
     
     # Return the item to be displayed
-    item = itemDisplay(itemId)
+    completeItemDict = helpers.item.getItem(itemId)
 
-    return render_template("editItemForm.html", item=item)
+    return render_template('editItemForm.html', item=completeItemDict)
 
-@bp.route("/editSuccess", methods=["POST"])
+@bp.route('/editSuccess', methods=['POST'])
 def itemEditSuccess():
     
-    editItem(itemId=request.form.get("itemId"),
-            expirationDate=request.form.get("expirationDate"),
-            quantity=request.form.get("quantity"))
+    helpers.itemEditor.editItem(itemId=request.form.get('itemId'),
+            itemName=request.form.get('itemName'),
+            itemBrand=request.form.get('itemBrand'),
+            quantity=request.form.get('quantity'),
+            units=request.form.get('units'),
+            expirationDate=request.form.get('expirationDate'),
+            )
      
-    return render_template("editItemSuccessful.html")
+    return render_template('editItemSuccessful.html')

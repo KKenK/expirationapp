@@ -25,11 +25,11 @@
                 <div>
                     <label for="itemName">Name:</label>
                     <input type="text" name="itemName" id="itemName" placeholder="{{ item['itemName'] }}" 
-                            value ="{{ item['itemName'] }}" required disabled>
+                            value ="{{ item['itemName'] }}" required>
                 </div>
                 <div>
                     <label for="itemBrand">Brand:</label>
-                    <input name="itemBrand" id="itemBrand" value="{{ item['itemBrand'] }}" required disabled>
+                    <input name="itemBrand" id="itemBrand" value="{{ item['itemBrand'] }}" required>
                 </div>
                 <div>
                     <label for="quantity">Quantity:</label>
@@ -37,7 +37,7 @@
                 </div>
                 <div>
                     <label for="units">Units:</label>
-                    <input name="units" id="units" value="{{ item['units'] }}" required disabled>
+                    <input name="units" id="units" value="{{ item['units'] }}" required>
                 </div>
                 <div>
                     <label for="expirationDate">Expiration Date:</label>
@@ -48,7 +48,7 @@
             </form>
                         
             <div>
-                <a href="/editSuccess">Return</a>
+                <a href="/">Return</a>
             </div>
            
          </main>
