@@ -28,7 +28,7 @@ class Inventory():
             formattedInventoryList.append(completeItemDict)
     
         return formattedInventoryList
-    
+
 class Item():
     def __init__(self, itemViaIdRetriever, completeItemMaker):
         self.itemViaIdRetriever = itemViaIdRetriever
@@ -50,15 +50,17 @@ class MultipleItems(Item):
     def getMultipleItems(self, itemIdList):
 
         selectedRowObjectsTuple = self.itemViaIdRetriever.lookupMultipleItemsViaID(itemIdList)
-        print(selectedRowObjectsTuple[0]['itemName'])
-        completeSelectedItemsList = []
+        
+        #print(selectedRowObjectsTuple[0]['itemName'])
 
+        return [completeItemMaker.completeItem(itemRow) for itemRow in selectedRowObjectsTuple]
+"""
         for itemRow in selectedRowObjectsTuple:
 
             completeSelectedItemsList.append(completeItemMaker.completeItem(itemRow))
-
-        return completeSelectedItemsList
-    
+""" 
+        #return completeSelectedItemsList
+   
 class CompleteItemMaker():
     """Class that takes in a Row object and returns the row data as an item dictionary which contains the days until expiration."""
     def __init__(self, itemDictionaryMaker, daysTilExpirationAdder):
@@ -123,7 +125,6 @@ class ItemViaIdRetriever():
         
         return itemRowObject
 
-    # Should this be the only function as it can handle a single item tuple?
     def lookupMultipleItemsViaID(self, itemIdList):
         """Takes in a tuple of item Ids as an argument and queries the inventory database, returning row with matching ids
             matching Id
@@ -158,10 +159,6 @@ class DaysTilExpirationAdder():
             
             itemDict['daysTilExpiration'] = str(itemDict['daysTilExpiration']) + ' days'
         
-        else:
-            
-            pass
-
         return itemDict
     
 class DaysTilExpirationCalculator():
@@ -181,14 +178,13 @@ class DaysTilExpirationCalculator():
         expirationDate = date(year, month, day)
         """
         currentDate = date.today()
-    
-        
+            
         daysTilExpiration = expirationDate - currentDate
        
         return daysTilExpiration.days
 
-class ExpiredChecker():
-    def checkIfExpired(self, daysTilExpiration):
+class ExpiredFormatter():
+    def formatExpired(self, daysTilExpiration):
         
         if daysTilExpiration < 0:
             
@@ -216,8 +212,8 @@ class ItemAdder():
 
         inventoryDb = self.databaseConnector.close_db()
         
-        return True
-
+        return
+    
 class ItemEditor():
     def __init__(self, databaseConnector):
         self.databaseConnector = databaseConnector
@@ -239,7 +235,7 @@ class ItemEditor():
 
         inventoryDb = self.databaseConnector.close_db()
        
-        return True
+        return
 
 class ItemRemover():
     """Class that has two functions for removing either an item or items from a database"""
@@ -259,7 +255,7 @@ class ItemRemover():
 
         inventoryDb = self.databaseConnector.close_db()
 
-        return True
+        return
 
     def removeMultipleItems(self, itemIdTuple):
         """Removes multiple items with the corresponding argument id from inventory.db"""
@@ -270,14 +266,14 @@ class ItemRemover():
         placeholders = placeholderMaker.makePlaceholder(itemIdTuple)
 
         # Remove items from the inventory table using the placeholders string within the query and inserting in the itemIdTuple.
-        inventoryDb.execute("DELETE FROM inventory WHERE id IN (" + placeholders + ")", itemIdTuple )
+        inventoryDb.executemany("DELETE FROM inventory WHERE id IN (?)", itemIdTuple )
 
         inventoryDb.commit()
         
         inventoryDb = self.databaseConnector.close_db()
 
-        return True
-
+        return
+# Delete
 class PlaceholderMaker():
     """Class that makes variable length placeholder strings for sql queries"""
     def makePlaceholder(self, sequence):
@@ -295,6 +291,13 @@ class PlaceholderMaker():
                 
         return placeholders   
 
+
+"""
+class Spam(ItemEditor, ItemAdder):
+    def __init__(self):
+        ItemEditor.__init__():
+        ItemAdder.__init__():
+"""
 
 # Create an instance of the databaseConnector class to access the inventory database.
 databaseConnector = db.DatabaseConnector()
