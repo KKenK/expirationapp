@@ -266,7 +266,7 @@ class ItemRemover():
         placeholders = placeholderMaker.makePlaceholder(itemIdTuple)
 
         # Remove items from the inventory table using the placeholders string within the query and inserting in the itemIdTuple.
-        inventoryDb.executemany("DELETE FROM inventory WHERE id IN (?)", itemIdTuple )
+        inventoryDb.executemany("DELETE FROM inventory WHERE id IN (" + placeholders + ")", itemIdTuple )
 
         inventoryDb.commit()
         
@@ -318,10 +318,10 @@ itemDictionaryMaker = ItemDictionaryMaker()
 daysTilExpirationCalculator = DaysTilExpirationCalculator()
 
 # Create an instance of the ExpiredChecker class to check whether items have expired
-expiredChecker = ExpiredChecker()
+expiredFormatter = ExpiredFormatter()
 
 # Create an instance of the DaysTilExpirationAdder class
-daysTilExpirationAdder = DaysTilExpirationAdder(daysTilExpirationCalculator, expiredChecker)
+daysTilExpirationAdder = DaysTilExpirationAdder(daysTilExpirationCalculator, expiredFormatter)
 
 # Create an instance of the ItemDictionaryMaker class
 itemDictionaryMaker = ItemDictionaryMaker()

@@ -1,6 +1,8 @@
 
 class ExpiredFormatter():
-    def formatExpired(self, daysTilExpiration):
+    """Class that checks whether the days until expiration is negative and print Expired if true"""
+    @staticmethod
+    def formatExpired(daysTilExpiration):
         
         if daysTilExpiration < 0:
             

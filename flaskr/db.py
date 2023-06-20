@@ -5,6 +5,7 @@ from flask import current_app, g
 
 class DatabaseConnector():
     def get_db(self):
+    #def __enter__(self): 
         if 'db' not in g:
             g.db = sqlite3.connect(
                 current_app.config['DATABASE'],
@@ -15,10 +16,17 @@ class DatabaseConnector():
         return g.db
 
     def close_db(self, e=None):
-
+    #def __exit__(self, exc_type, exc_value, exc_tb):
+        #if exc_type is None:
+         #   print('excited normally')
+            
         if 'db' in g:
             g.db.close()
-
+        #else:
+        #    print('raise an exception! ' + str(exc_type))
+            
+        #    return False
+        
 class DatabaseInitialisor():
     def __init__(self, databaseConnector):
         self.databaseConnector = databaseConnector

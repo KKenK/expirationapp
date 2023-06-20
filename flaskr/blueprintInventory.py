@@ -1,14 +1,30 @@
+from .classmodules import (
+    inventory_getter, 
+    inventory_retriever, 
+    complete_item_maker, 
+    item_dictionary_maker, 
+    days_til_expiration_adder, 
+    days_til_expiration_calculator, 
+    expired_formatter
+)
+
 from flask import (
     Blueprint, render_template
 )
+
+from . import db
+
+databaseConnector = db.DatabaseConnector()
+inventoryRetriever = inventory_retriever.InventoryRetriever(databaseConnector)
+daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
+completeItemMaker = complete_item_maker.CompleteItemMaker(item_dictionary_maker.ItemDictionaryMaker, daysTilExpirationAdder)
+inventoryGetter = inventory_getter.InventoryGetter( inventoryRetriever, completeItemMaker)
 
 bp = Blueprint('blueprintInventory', __name__)
 
 @bp.route('/', endpoint="index", methods=['GET'])
 def inventoryPage():
     
-    # Create an instance of the InventoryGetter class
-    inventoryGetter = InventoryGetter()
     # Return the users inventory
     inventoryList = inventoryGetter.getInventory()
     

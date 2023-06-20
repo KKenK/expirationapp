@@ -1,8 +1,11 @@
-from . import helpers
+from .classmodules import inventory_modifier
+
+from . import db
 
 from flask import (
     Blueprint, render_template, request
-    )
+)
+
 
 bp = Blueprint('blueprintAddItem', __name__, url_prefix='/addItem')
 
@@ -23,7 +26,11 @@ def successPage():
         'expirationDate':request.form.get('expirationDate'),
         }
 
+    # Instantiate classes for altering the inventory database.
+    databaseConnector = db.DatabaseConnector()
+    inventoryModifier = inventory_modifier.InventoryModifier(databaseConnector)
+    
     # Add the new item to the database.
-    helpers.itemAdder.addItem(newItem)
+    inventoryModifier.addItem(newItem)
 
     return render_template('addItemSuccessful.html')
