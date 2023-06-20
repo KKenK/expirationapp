@@ -14,8 +14,7 @@ from flask import (
 
 from . import db
 
-databaseConnector = db.DatabaseConnector()
-inventoryRetriever = inventory_retriever.InventoryRetriever(databaseConnector)
+inventoryRetriever = inventory_retriever.InventoryRetriever(db.DatabaseConnector)
 daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
 completeItemMaker = complete_item_maker.CompleteItemMaker(item_dictionary_maker.ItemDictionaryMaker, daysTilExpirationAdder)
 inventoryGetter = inventory_getter.InventoryGetter( inventoryRetriever, completeItemMaker)

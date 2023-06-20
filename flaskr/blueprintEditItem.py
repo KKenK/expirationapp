@@ -6,7 +6,7 @@ from .classmodules import (
     expired_formatter,
     item_getter,
     item_via_id_retriever,
-    item_editor
+    inventory_modifier
 )
 
 from . import db
@@ -15,12 +15,11 @@ from flask import (
     Blueprint, render_template, request
     )
 
-databaseConnector = db.DatabaseConnector()
 daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
 completeItemMaker = complete_item_maker.CompleteItemMaker(item_dictionary_maker.ItemDictionaryMaker, daysTilExpirationAdder)
-itemViaIdRetriever = item_via_id_retriever.ItemViaIdRetriever(databaseConnector)
+itemViaIdRetriever = item_via_id_retriever.ItemViaIdRetriever(db.DatabaseConnector)
 itemGetter = item_getter.ItemGetter(itemViaIdRetriever, completeItemMaker)
-itemEditor = item_editor.ItemEditor(databaseConnector)
+inventoryModifier = inventory_modifier.InventoryModifier(db.DatabaseConnector)
 
 bp = Blueprint('blueprintEditItem', __name__, url_prefix='/editItem')
 
@@ -36,7 +35,7 @@ def editItemPage(itemId):
 @bp.route('/editSuccess', methods=['POST'])
 def itemEditSuccess():
     
-    itemEditor.editItem(itemId=request.form.get('itemId'),
+    inventoryModifier.editItem(itemId=request.form.get('itemId'),
             itemName=request.form.get('itemName'),
             itemBrand=request.form.get('itemBrand'),
             quantity=request.form.get('quantity'),

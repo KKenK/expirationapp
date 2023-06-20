@@ -27,8 +27,7 @@ def successPage():
         }
 
     # Instantiate classes for altering the inventory database.
-    databaseConnector = db.DatabaseConnector()
-    inventoryModifier = inventory_modifier.InventoryModifier(databaseConnector)
+    inventoryModifier = inventory_modifier.InventoryModifier(db.DatabaseConnector)
     
     # Add the new item to the database.
     inventoryModifier.addItem(newItem)
