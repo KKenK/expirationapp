@@ -21,6 +21,7 @@ function expiredItemNotification(itemName, expirationDate) {
     const text = `${itemName} expired on ${expirationDate}.`;
     const notification = new Notification("Item Expired!!!", { body: text /*, icon: img*/ });
 }
+
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
         // The tab has become visible so clear the now-stale Notification.
@@ -68,22 +69,27 @@ function checkItemExpirations() {
 };
 
 addEventListener("load", (event) => {
-
-    var permission = Notification.permission
-
-    // Check current notification permission    
-    if (permission === "default") {
     
-        Notification.requestPermission().then((permission) => {
+    console.log(document.getElementById("hasVisited").value);
     
-            handlePermission(permission);
+    var permission = Notification.permission;
     
-        });
-    
-    } else {
-    
-        handlePermission(permission)
-    
+    // Check if the user has visited the inventory page previously
+    if (document.getElementById("hasVisited").value == "False") {
+        
+        // Check current notification permission   
+        if (permission === "default") {
+        
+            Notification.requestPermission().then((permission) => {
+            
+                handlePermission(permission);
+        
+            });
+        
+        } else {
+        
+            handlePermission(permission)
+        
+        }
     }
-
 });

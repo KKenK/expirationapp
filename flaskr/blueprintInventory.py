@@ -9,7 +9,7 @@ from .classmodules import (
 )
 
 from flask import (
-    Blueprint, render_template
+    Blueprint, render_template, session
 )
 
 from . import db
@@ -27,10 +27,16 @@ bp = Blueprint('blueprintInventory', __name__)
 
 @bp.route('/', endpoint="index", methods=['GET'])
 def inventoryPage():
-    
+
     inventoryGetter = initialiseInventoryGetter()
     
     # Return the users inventory
     inventoryList = inventoryGetter.getInventory()
-    
-    return render_template('inventoryPage.html', inventoryList = inventoryList)
+
+    if 'hasVisited' not in session:
+
+        session['hasVisited'] = True
+
+        return render_template('inventoryPage.html', inventoryList = inventoryList, hasVisited = False)
+        
+    return render_template('inventoryPage.html', inventoryList = inventoryList, hasVisited = session['hasVisited'])
