@@ -23,7 +23,7 @@ class ItemViaIdRetriever():
         placeholders = PlaceholderMaker.makePlaceholder(itemIdList)
 
         with self.DatabaseConnector() as inventoryDb:
-
+            
             itemRowObjectTuple = inventoryDb.execute("SELECT * FROM inventory WHERE id IN (" + placeholders + ") ORDER BY expirationDate", itemIdList).fetchall()
             
             return itemRowObjectTuple

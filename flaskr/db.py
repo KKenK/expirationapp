@@ -4,7 +4,7 @@ import click
 from flask import current_app, g
 
 class DatabaseConnector():
-    #def get_db(self):
+
     def __enter__(self): 
         if 'db' not in g:
             g.db = sqlite3.connect(
@@ -15,13 +15,13 @@ class DatabaseConnector():
 
         return g.db
 
-    #def close_db(self, e=None):
     def __exit__(self, exc_type, exc_value, exc_tb):
         if exc_type is None:
-            print('excited normally')
+            if 'db' in g:
+                g.db.close()
             
-        if 'db' in g:
-            g.db.close()
+            print('exited normally')
+            
         else:
             print('raise an exception! ' + str(exc_type))
             

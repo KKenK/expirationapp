@@ -14,15 +14,21 @@ from flask import (
 
 from . import db
 
-inventoryRetriever = inventory_retriever.InventoryRetriever(db.DatabaseConnector)
-daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
-completeItemMaker = complete_item_maker.CompleteItemMaker(item_dictionary_maker.ItemDictionaryMaker, daysTilExpirationAdder)
-inventoryGetter = inventory_getter.InventoryGetter( inventoryRetriever, completeItemMaker)
+def initialiseInventoryGetter():
+    
+    inventoryRetriever = inventory_retriever.InventoryRetriever(db.DatabaseConnector)
+    daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
+    completeItemMaker = complete_item_maker.CompleteItemMaker(item_dictionary_maker.ItemDictionaryMaker, daysTilExpirationAdder)
+    inventoryGetter = inventory_getter.InventoryGetter( inventoryRetriever, completeItemMaker)
+
+    return inventoryGetter
 
 bp = Blueprint('blueprintInventory', __name__)
 
 @bp.route('/', endpoint="index", methods=['GET'])
 def inventoryPage():
+    
+    inventoryGetter = initialiseInventoryGetter()
     
     # Return the users inventory
     inventoryList = inventoryGetter.getInventory()

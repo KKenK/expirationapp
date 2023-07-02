@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width">
         <title>Expiration Date Tracker</title>
+        <script src="../static/Notifications.js"></script> 
     </head>
 <body>
     <main>
@@ -39,11 +40,11 @@
                                 <input type="checkbox" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
                                 <label for="selectId">Select</label>
                             </td>
-                            <td>{{ item["itemName"] }}</td>
-                            <td>{{ item["itemBrand"] }}</td>
-                            <td>{{ item["quantity"] }}</td>
-                            <td>{{ item["expirationDate"] }}</td>
-                            <td> {{ item["daysTilExpiration"] }}</td>
+                            <td name="itemName">{{ item["itemName"] }}</td>
+                            <td name="itemBrand">{{ item["itemBrand"] }}</td>
+                            <td name="itemQuantity">{{ item["quantity"] }}</td>
+                            <td name="expirationDate">{{ item["expirationDate"] }}</td>
+                            <td name="daysTilExpiration" value="{{ item['daysTilExpiration'] }}"> {{ item["daysTilExpiration"] }}</td>
                             <td><a href="/editItem/{{ item['id'] }}">edit</a></td>
                             <td><a href="/removeSelected/{{ item['id'] }}">delete</a></td>
                         </tr>          

@@ -7,7 +7,7 @@ from .classmodules import (
     expired_formatter,
     item_getter,
     item_via_id_retriever,
-    item_remover,
+    inventory_modifier,
     placeholder_maker
 )
 
@@ -17,12 +17,14 @@ from flask import (
     Blueprint, render_template, request
     )
 
-daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
-completeItemMaker = complete_item_maker.CompleteItemMaker(item_dictionary_maker.ItemDictionaryMaker, daysTilExpirationAdder)
-itemViaIdRetriever = item_via_id_retriever.ItemViaIdRetriever(db.DatabaseConnector)
-itemGetter = item_getter.ItemGetter(itemViaIdRetriever, completeItemMaker)
-itemRemover  = item_remover.ItemRemover(db.DatabaseConnector)
+def initialise_itemGetter():
 
+    daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
+    completeItemMaker = complete_item_maker.CompleteItemMaker(item_dictionary_maker.ItemDictionaryMaker, daysTilExpirationAdder)
+    itemViaIdRetriever = item_via_id_retriever.ItemViaIdRetriever(db.DatabaseConnector)
+    itemGetter = item_getter.ItemGetter(itemViaIdRetriever, completeItemMaker)
+
+    return itemGetter
 
 # Create the removeItems blueprint
 bp = Blueprint('blueprintRemoveSelectedItems', __name__, url_prefix='/removeSelected')
@@ -30,34 +32,11 @@ bp = Blueprint('blueprintRemoveSelectedItems', __name__, url_prefix='/removeSele
 @bp.route("/", methods=["POST"])
 def removeSelecteItemsPage():
     
+    itemGetter = initialise_itemGetter()
+
     selectedItemIdList = [itemId for itemId in request.form.values()]
         
     selectedItemsList = itemGetter.getMultipleItems(selectedItemIdList, placeholder_maker.PlaceholderMaker)
-    
-    """ Second attempt, succeeded, returning the entire inventory and performing a membership test
-    selectedItemList = []   
-    
-    inventoryList = helpers.inventory.getInventory()
-
-    for itemDict in inventoryList:
-        
-        if str(itemDict['id']) in selectedItemIdList:
-
-            selectedItemList.append(itemDict) 
-        
-        else:        
-        
-            pass
-    """
-
-    #First attempt, failed. getItem closed database after first item.
-    """for itemId in selectedItemIdList:
-        
-        completeItemDict = helpers.item.getItem(itemId)
-
-        print(completeItemDict)       
-
-        selectedItemList.append(completeItemDict)"""
 
     return render_template("removeSelectedConfirmation.html", selectedItemsList=selectedItemsList)
 
@@ -66,14 +45,18 @@ def selectedItemsRemovedSuccessPage():
     """Remove selected items from the database and display the success page"""
 
     selectedItemIds = [(itemId,) for itemId in request.form.values()]
-
-    itemRemover.removeMultipleItems(selectedItemIds)
+    
+    inventoryModifier  = inventory_modifier.InventoryModifier(db.DatabaseConnector)
+    
+    inventoryModifier.removeMultipleItems(selectedItemIds)
 
     return render_template("removeItemSuccessful.html")
 
 @bp.route("/<int:itemId>")
 def removeSingleItemPage(itemId):
     # Remove item via its delete link
+
+    itemGetter = initialise_itemGetter() 
     
     completeItemDict = itemGetter.getItem(itemId)
     
@@ -83,10 +66,13 @@ def removeSingleItemPage(itemId):
 def itemRemovalSuccessPage():
     """Remove item and display removal success page"""
     
+    inventoryModifier  = inventory_modifier.InventoryModifier(db.DatabaseConnector)
+
     # Remove the item selected from the database
-    itemRemover.removeItem(request.form.get("itemId"))
+    inventoryModifier.removeItem(request.form.get("itemId"))
     
     return render_template("removeItemSuccessful.html")
+
 """
 @bp.route("/<int:itemId>")
 def removeSingleItemPage(itemId):
