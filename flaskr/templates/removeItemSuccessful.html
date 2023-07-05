@@ -1,16 +1,21 @@
-<!DOCTYPE html>
+{% extends "layout.html" %}
 
-<html lang="en">
+{% block title%}Item Removed{% endblock%}
 
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width">
-        <title>Item Removed</title>
-    </head>
+{% block body %}
 
-    <body>
+    <header>
+
         <h1>Item/items successfully removed!</h1>
+    
+    </header>
+
+    <main>
+    
         <div>
             <a href="/">Return</a>
         </div>
-    </body>
+    
+    </main>
+
+{% endblock %}

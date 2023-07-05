@@ -1,17 +1,19 @@
-<!DOCTYPE html>
+{% extends "layout.html" %}
 
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width">
-        <title>Expiration Tracker- Remove Items</title>
-    </head>
+{% block title%}Remove Items{% endblock%}
 
-    <body>
+{% block body %}
+
+    <header>
         <h1>Remove Items Confirmation</h1>
+    </header>
+
+    <main>
+        
         <p>Are you sure you want to remove the following items:</p>
         
         <table>
+
             <thead>
                 <tr>
                     <th>Name</th>
@@ -20,7 +22,9 @@
                     <th>Expiration Date</th>
                     <th>Expires In</th>                    
                 </tr>
+
             </thead>
+
             <tbody>
                 {% for item in removalList %}
                 <tr>
@@ -31,8 +35,9 @@
                 </tr>
                 {% endfor %}
             </tbody>
-        </table>
-        
-    </body>
 
-</html>
+        </table>
+    
+    </main>
+
+{% endblock %}

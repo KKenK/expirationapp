@@ -1,13 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-    
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width">
-        <title>Remove Item Confirmation</title>
-    </head>
+{% extends "layout.html" %}
 
-    <body>
+{% block title%}Remove Item Confirmation{% endblock%}
+
+{% block body %}
 
         <header>
 
@@ -20,6 +15,7 @@
             <h3>Are you sure you want to remove item:</h3>
             
             <table>
+
                 <thead>
                     <tr>
                         <th>Item</th>
@@ -29,6 +25,7 @@
                         <th>Expires In</th>
                     </tr>            
                 </thead>
+                
                 <tbody>
                         <tr>
                             <td>{{ item["itemName"] }}</td>
@@ -38,6 +35,7 @@
                             <td>{{ item["daysTilExpiration"] }}</td>
                         </tr>          
                 </tbody>         
+            
             </table>
         
             <form action="./itemRemovedSuccessfully" method="post">
@@ -49,8 +47,7 @@
             </form>
             
             <a href="/"> Return </a>
+       
         </main>    
 
-    </body>
-    
-</html>
+{% endblock %}

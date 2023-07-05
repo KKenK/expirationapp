@@ -1,17 +1,21 @@
-<!DOCTYPE html>
+{% extends "layout.html" %}
 
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width">
-        <title>Expiration Tracker- Remove Items</title>
-    </head>
+{% block title%}Remove Items{% endblock%}
 
-    <body>
+{% block body %}
+
+    <header>
+
         <h1>Remove Items Confirmation</h1>
+
+    </header>
+
+    <main>
+
         <p>Are you sure you want to remove the following items:</p>
         
         <table>
+
             <thead>
                 <tr>
                     <!-- Hide Id column-->
@@ -23,6 +27,7 @@
                     <th>Expires In</th>    
                 </tr>
             </thead>
+            
             <tbody>
                 <form action="./success" method="post" id="removeItems">
                     {% for item in selectedItemsList %}
@@ -39,7 +44,6 @@
                     </tr>     
                     {% endfor %}                    
                 </form>         
-
             </tbody>        
 
         </table>
@@ -48,6 +52,7 @@
         <div>
             <a href="/">Return</a>
         </div>
-    </body>
 
-</html>
+    </main>
+
+{% endblock %}

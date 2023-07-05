@@ -1,26 +1,21 @@
-<!DOCTYPE html>
+{% extends "layout.html" %}
 
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width">
-        <meta title="Add Item">
-    </head>
-    <body>
+{% block title%}Edit Success{% endblock%}
+
+{% block body %}
+
+    <header>
         
-        <header>
-            
-            <h1>Item Successfully Edited!</h1>
+        <h1>Item Successfully Edited!</h1>
+    
+    </header>
+
+    <main>
         
-        </header>
+        <div>
+            <a href="/">Return</a>
+        </div>
 
-        <main>
-            
-            <div>
-                <a href="/">Return</a>
-            </div>
+    </main>
 
-        </main>
-
-    </body>
-    </html>
+{% endblock %}
