@@ -26,16 +26,14 @@
             <thead class="bg-light">
                 <tr>
                     <th>
-                        <input type="checkbox" id="selectHeading">
-                        <label for="selectHeading"> Select </label>
+                        <input type="checkbox" class="form-check-input" id="masterSelectBox">
+                        <label for="selectAll"> Select </label>
                     </th>
                     <th>Item</th>
                     <th>Brand</th>
                     <th>Quantity</th>                    
                     <th>Expiration Date</th>
                     <th>Expires In</th>
-                    <!-- Hide using CSS or single Col span titled 'actions' -->
-                    <!--<th>Edit</th><-->
                     <th>-</th>
                     <th>-</th>   
                 </tr>            
@@ -48,8 +46,8 @@
                     {% for item in inventoryList %}
                         <tr>
                             <td>
-                                <input class="form-check-input" type="checkbox" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
-                                <label class="hidden" for="selectId">Select</label>
+                                <input type="checkbox" class="form-check-input" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
+                                <label for="selectId">Select</label>
                             </td>
                             <td name="itemName">{{ item["itemName"] }}</td>
                             <td name="itemBrand">{{ item["itemBrand"] }}</td>
