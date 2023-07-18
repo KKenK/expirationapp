@@ -2,67 +2,121 @@
 
 {% block title %}Inventory{% endblock %}
 
+{% block static %}
+    
+    <!-- Imports inventoryStyles -->
+    <link rel="stylesheet" href="../static/inventoryStyles.css"/>
+
+{% endblock %}
+
+{% block javascript %}
+    
+    <script src="../static/Notifications.js"></script> 
+
+{% endblock %}
+
 {% block body %}
 
-    <header>
+    <header class="container-xxl">
         
         <h1>Inventory</h1>
     
-    </header>
-    
-    <main>
-
         <div>
             <input type="hidden" id="hasVisited" value="{{ hasVisited }}">
         </div>
     
         <ul>
-            <li><a href="/addItem">Add New</a></li>
-            <button type="submit" form="itemSelectForm">Remove Selected</button>
+            <li class="p-2"><a href="/addItem" class="btn btn-success">Add New</a></li>
+            <li class="p-2"><button type="submit" form="itemSelectForm" class="d-none d-md-block btn btn-danger">Remove Selected</button></li>
         </ul>
+
+    </header>
     
-        <table class="table align-middle mb-0 bg-white table-hover">
-    
-            <thead class="bg-light">
-                <tr>
-                    <th>
-                        <input type="checkbox" class="form-check-input" id="masterSelectBox">
-                        <label for="selectAll"> Select </label>
-                    </th>
-                    <th>Item</th>
-                    <th>Brand</th>
-                    <th>Quantity</th>                    
-                    <th>Expiration Date</th>
-                    <th>Expires In</th>
-                    <th>-</th>
-                    <th>-</th>   
-                </tr>            
-    
-            </thead>
-    
-            <tbody>
-                <!-- Loop through the inventory data base and return items-->
-                <form action="/removeSelected/" method="post" id="itemSelectForm">
-                    {% for item in inventoryList %}
-                        <tr>
-                            <td>
-                                <input type="checkbox" class="form-check-input" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
-                                <label for="selectId">Select</label>
-                            </td>
-                            <td name="itemName">{{ item["itemName"] }}</td>
-                            <td name="itemBrand">{{ item["itemBrand"] }}</td>
-                            <td name="itemQuantity">{{ item["quantity"] }}</td>
-                            <td name="expirationDate">{{ item["expirationDate"] }}</td>
-                            <td name="daysTilExpiration" value="{{ item['daysTilExpiration'] }}"> {{ item["daysTilExpiration"] }}</td>
-                            <td><a href="/editItem/{{ item['id'] }}">edit</a></td>
-                            <td><a href="/removeSelected/{{ item['id'] }}">delete</a></td>
-                        </tr>          
-                    {% endfor %}
-                </form>
-            </tbody>
+    <main>
+        <!-- Small size devices and below -->
+        <div class="container d-sm-block d-md-none">
+            <div class="accordion accordion-flush" id="inventoryAccordion">  
+                {% for item in inventoryList %}              
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="accordionHeader{{ item['id']}}">
+                        <button
+                        class="accordion-button"
+                        type="button"
+                        data-mdb-toggle="collapse"
+                        data-mdb-target="#collapse{{ item['id'] }}"
+                        aria-expanded="false"
+                        aria-controls="collapse{{ item['id'] }}"
+                        >
+                            <div class="accordianItemName">{{ item['itemName'] }}</div>
+                            <div>{{ item['daysTilExpiration'] }}</div>                        
+                        </button>
+                    </h2>
+                    <div id="collapse{{ item['id'] }}" class="accordion-collapse collapse" aria-labelledby="accordionHeader{{ item['id']}}" data-mdb-parent="#inventoryAccordion">
+                        <div class="accordion-body">
+                            <div class="accordianItemDataContainer">
+                                <div name="expirationDate">Expiration date:</div>
+                                <div>{{ item["expirationDate"] }}</div>
+                            </div>
+                            <div class="accordianItemDataContainer">
+                                <div>Quantity:</div>
+                                <div>{{ item['quantity'] }} {{ item['units'] }}</div>
+                            </div>
+                            <div class="accordianItemDataContainer">
+                                <div class="gx-5"><a href="/editItem/{{ item['id'] }}" class="btn btn-link" data-mdb-ripple-color="dark">Edit</a></div>
+                                <div class="gx-5"><a href="/removeSelected/{{ item['id'] }}" class="btn btn-link" data-mdb-ripple-color="dark">Delete</a></div>                                    
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Medium size devices and above -->
+        <div class="container d-none d-md-block">
+            <table class="table align-middle mb-0 bg-white table-hover">
         
-        </table>
+                <thead class="bg-light">
+                    <tr>
+                        <th>
+                            <input class="form-check-input" type="checkbox" id="masterSelectBox">
+                            <label for="selectAll" class="d-none">Select All </label>
+                        </th>
+                        <th>Item</th>
+                        <th>Brand</th>
+                        <th>Quantity</th>                    
+                        <th>Expiration Date</th>
+                        <th>Expires In</th>
+                        <th class="blankHeading"><div class="d-none">Edit link</div></th>
+                        <th class="blankHeading"><div class="d-none">Delete link</div></th>
+                    </tr>            
         
+                </thead>
+        
+                <tbody>
+                    <!-- Loop through the inventory data base and return items-->
+                    <form action="/removeSelected/" method="post" id="itemSelectForm">
+                        {% for item in inventoryList %}
+                            <tr>
+                                <td>
+                                    <input class="form-check-input" type="checkbox" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
+                                    <label for="selectId" class="d-none">Add Item To Selected Item List</label>
+                                </td>
+                                <td name="itemName">{{ item["itemName"] }}</td>
+                                <td name="itemBrand">{{ item["itemBrand"] }}</td>
+                                <td name="itemQuantity">{{ item["quantity"] }}</td>
+                                <td name="expirationDate">{{ item["expirationDate"] }}</td>
+                                <td name="daysTilExpiration" value="{{ item['daysTilExpiration'] }}"> {{ item["daysTilExpiration"] }}</td>
+                                <td><a href="/editItem/{{ item['id'] }}" class="btn btn-link" data-mdb-ripple-color="dark">Edit</a></td>
+                                <td><a href="/removeSelected/{{ item['id'] }}" class="btn btn-link" data-mdb-ripple-color="dark">Delete</a></td>
+                            </tr>          
+                        {% endfor %}
+                    </form>
+                </tbody>
+            
+            </table>
+        </div>
+
     </main>
 
 {% endblock %}
