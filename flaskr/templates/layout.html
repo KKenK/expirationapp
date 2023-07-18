@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        {% block head %}
+
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width">
         <title>Expiration Tracker- {% block title %}{% endblock %}</title>
-        <script src="../static/Notifications.js"></script> 
+
         <!-- Font Awesome, used in components -->
         <link
             rel="stylesheet"
@@ -16,16 +16,28 @@
             rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap"
         />
-        <!-- Imports MDbootstraps -->
-        <link rel="stylesheet" href="../static/mdbcss/mdb.min.css"/>
+        <!-- Imports MDbootstraps CSS-->
+        <link rel="stylesheet" href="../static/MDB5-STANDARD-UI-KIT-Free-6.4.0/css/mdb.min.css"/>
         
-        <!-- Imports inventoryStyles -->
-        <link rel="stylesheet" href="../static/inventoryStyles.css"/>
-        {% endblock %}
+        <!-- Imports MDbootstraps Javascript-->    
+        <script
+            type="text/javascript" src="../static/MDB5-STANDARD-UI-KIT-Free-6.4.0/js/mdb.min.js"
+        ></script>      
+        
+        {% block static %}
+        
+        {% endblock%}
+
     </head>
     <body>
         {% block body %}
         
         {% endblock %}
     </body>
+    
+    {% block javascript %}
+        
+
+    {% endblock %}
+
 </html>

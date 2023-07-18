@@ -68,7 +68,6 @@ function colorExpiringRows () {
     const tableRows = document.querySelectorAll("tbody tr");
     
     
-    
     /*// Obtain the last table row
     var lastRow = tableRows.length;
 
@@ -131,8 +130,7 @@ addEventListener("load", (event) => {
     
     const checkBoxNo = selectCheckboxes.length
     
-    console.log("checkBoxNo: ", checkBoxNo)
-    checkedBoxCounter = 0
+    var checkedBoxCounter = 0
 
     masterSelectBox.addEventListener("change", (event) => {
 
@@ -175,3 +173,37 @@ addEventListener("load", (event) => {
     });
 
 });
+
+/*
+function colourRow () {
+
+}
+
+function notifyRow () {
+
+}
+
+function doNotNotifyRow () {
+
+}
+
+//var notifyRow
+
+permissionsGranted ? notifyRow = notifyRow : notifyRow = doNotNotifyRow;
+
+var spam = (permssion == true ? notifyRow  : doNotNotifyRow)
+
+
+// Don't need loop inside colourRows or notifyRow.
+// Don't need the condition inside loop.
+// Only need one loop
+tableRows.forEach () { row =>
+    colourRow(row);
+    spam(row) // Problem, this line is called on each iteration regardless of its return/side effect. Overhead: extra function call on the callstack.
+}
+
+// Compositing a permissions object with the behaviours of another object.
+// Only consider objects when encapsulating more than one object.
+// Classes are just an implementation of an OOP priniciple.
+// Ternary's cannot be scoped because value if true and value if false are not expressions.
+*/

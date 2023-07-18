@@ -1,0 +1,33 @@
+h1 {
+    text-align: center;
+}
+header ul {
+    justify-content: center;
+}    
+
+.transparent {   
+    color: rgba(0, 0, 0, 0);
+}
+header ul {
+    display: flex;
+}
+
+header ul li{
+    list-style-type: none;
+}
+
+.accordion-button {
+    display: flex;
+}
+
+.accordion-button div {
+    flex: 1;
+}
+
+.accordianItemDataContainer {
+    display: flex;
+}
+
+.accordianItemDataContainer div {
+    flex: 1;
+}
