@@ -13,6 +13,7 @@ from flask import (
 )
 
 from . import db
+import json
 
 def initialiseInventoryGetter():
     
@@ -35,8 +36,10 @@ def inventoryPage():
 
     if 'hasVisited' not in session:
 
-        session['hasVisited'] = True
+        session['hasVisited'] = False
 
-        return render_template('inventoryPage.html', inventoryList = inventoryList, hasVisited = False)
-        
+        return render_template('inventoryPage.html', inventoryList = inventoryList, hasVisited = session['hasVisited'])
+
+    session['hasVisited'] = True
+    
     return render_template('inventoryPage.html', inventoryList = inventoryList, hasVisited = session['hasVisited'])

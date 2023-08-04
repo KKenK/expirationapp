@@ -11,11 +11,11 @@
     </header>
     
     <main>
-
+<!--
         <div>
-            <input type="hidden" id="hasVisited" value="{{ hasVisited }}">
+            <input type="hidden" id="hasVisited" value="hasVisited"
         </div>
-    
+ >-->   
         <ul>
             <li><a href="/addItem">Add New</a></li>
             <button type="submit" form="itemSelectForm">Remove Selected</button>
@@ -58,11 +58,17 @@
                             <td><a href="/removeSelected/{{ item['id'] }}">delete</a></td>
                         </tr>          
                     {% endfor %}
+
                 </form>
             </tbody>
         
         </table>
         
     </main>
+
+<script>
+    hasVisited = {{ hasVisited|tojson }};
+    inventoryList = {{ inventoryList|tojson }};
+</script>
 
 {% endblock %}
