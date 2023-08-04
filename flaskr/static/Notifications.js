@@ -1,177 +1,323 @@
 
+class TableManipulator {
+    //Takes in a table row array and iterates over each row performing functions.
+    tableRows;
+    rowManipulatorArray;
 
-function handlePermission(permission) {
-    if (permission === "granted") {
-        checkItemExpirations() 
-    } else if (permission === "denied") {
-        console.log(permission)
-    } 
+    constructor(tableRows, rowManipulatorArray) {
+        this.tableRows = tableRows;
+        this.rowManipulatorArray = rowManipulatorArray;
+    }
+    
+    iterateOverRows() {
+        this.tableRows.forEach(row => {
+            const currentRowObject = rowObjectCreator(row)
+            this.rowManipulatorArray.forEach( rowManipulator =>{
+                console.log(typeof(currentRowObject.daysTilExpiration))
+                rowManipulator(currentRowObject);
+            });            
+        });
+    }
+} 
+
+class RowObject {
+    
+    constructor(row, daysTilExpiration, expirationDate, itemName) {
+        
+        this.row = row; 
+        
+        this.daysTilExpiration = daysTilExpiration;
+        
+        this.expirationDate = expirationDate;
+        
+        this.itemName = itemName;
+  
+    }
+
 }
 
-function expirationWarningNotification(itemName, daystilExpiration, expirationDate) {
+function rowObjectCreator (row) {
+    //Encapsulating parsing logic
+
+    row = row;
+
+    daysTilExpiration = Number(row.children[5].innerHTML.split(" ")[1]);
+ 
+    expirationDate = row.children[4].innerHTML;
+
+    itemName = row.children[1].innerHTML;
+
+    const rowObject = new RowObject(row, daysTilExpiration, expirationDate, itemName);
+
+    return rowObject;
+} 
+
+// To be removed
+class ExpirationHandler {
+    expiredActionArray;
+    expirationWarningActionArray; 
+    
+    constructor(expiredActionArray, expirationWarningActionArray) {
+        this.expiredActionArray = expiredActionArray;
+        this.expirationWarningActionArray = expirationWarningActionArray;
+    }
+    
+    checkExpiration(currentRowObject) {
+        //Determines the item is expiring/expired and determines which functions should be called on it.
+        if(currentRowObject.daysTilExpiration != NaN || currentRowObject.daysTilExpiration < 35) {
+            console.log(currentRowObject.daysTilExpiration)
+            const expirationStatusActionArray = (isNaN(currentRowObject.daysTilExpiration) ? this.expiredActionArray : this.expirationWarningActionArray);
+
+            expirationStatusActionArray.forEach(expirationAction => {
+        
+                expirationAction(currentRowObject)
+        
+            });
+
+        } 
+    
+    }
+
+}
+
+
+function expirationHandlerFactory(expiredActionArray, expirationWarningActionArray) {
+//Factory function to retain the state of the arrays inputted
+    function checkExpiration(currentRowObject) {
+        //Determines the item is expiring/expired and determines which functions should be called on it.
+        if(isNaN(currentRowObject.daysTilExpiration) || currentRowObject.daysTilExpiration < 35) {
+            console.log(currentRowObject.daysTilExpiration);
+            const expirationStatusActionArray = (isNaN(currentRowObject.daysTilExpiration) ? expiredActionArray : expirationWarningActionArray);
+
+            expirationStatusActionArray.forEach(expirationAction => {
+        
+                expirationAction(currentRowObject)
+        
+            });
+
+        } 
+    
+    }
+    return checkExpiration;
+}
+
+function createExpirationWarningNotification(currentRowObject) {
     // Create the notification when required.
     //TODO const img = "/to-do-notifications/img/icon-128.png";
-    const text = `${itemName} due to expire in ${daystilExpiration} days on the ${expirationDate}.`;
+    const text = `${currentRowObject.itemName} due to expire in ${currentRowObject.daysTilExpiration} days on the ${currentRowObject.expirationDate}.`;
     const notification = new Notification("Item Expiration", { body: text /*, icon: img*/ });
 }
-
-function expiredItemNotification(itemName, expirationDate) {
+    
+function createExpiredItemNotification(currentRowObject) {
     // Create the notification when required.
     //TODO const img = "/to-do-notifications/img/icon-128.png";
-    const text = `${itemName} expired on ${expirationDate}.`;
+    const text = `${currentRowObject.itemName} expired on ${currentRowObject.expirationDate}.`;
     const notification = new Notification("Item Expired!!!", { body: text /*, icon: img*/ });
 }
 
-function checkItemExpirations() {
 
-    // Return the table element from the inventory page
-    var tableRows = document.getElementsByTagName("tr");
+function addWarningClassName(currentRowObject) {
+    currentRowObject.row.className="table-warning";
+}
 
-    // Obtain the last table row
-    var lastRow = tableRows.length;
+function addDangerClassName(currentRowObject) {
+    currentRowObject.row.className="table-danger";
+}
 
-    // Loop over the table rows
-    for (let currentRow = 1; currentRow < lastRow; currentRow++) {
-        
-        // Obtain the row item's daysTilExpiration.
-        let daystilExpiration = tableRows[currentRow].children[5].innerHTML;
-        
-        // Format the daysTilExpiration
-        daystilExpiration = daystilExpiration.split(" ")[1];
-        
-        daystilExpiration = Number(daystilExpiration);
-        
-        // Obtain the row item's name.
-        let itemName = tableRows[currentRow].children[1].innerHTML;
-        
-        // Obtain the row item's expiration date.
-        let expirationDate = tableRows[currentRow].children[4].innerHTML;
 
-        // Check if the item is expired
-        if (isNaN(daystilExpiration)) {
-            tableRows[currentRow].className="table-danger";
-            const n = expiredItemNotification(itemName, expirationDate);
+/*
+//Look at how the previous repeated condition was solved.
+function checkExpirationAndColour(currentRowObject) {
+    // Check if the item is expired
+    if (isNaN(currentRowObject.daysTilExpiration)) {
+        
+        currentRowObject.row.className="table-danger";
 
-        // Check if there are less than 28 days til the item expires.
-        } else if (daystilExpiration <= 35) {
-            
-            const n = expirationWarningNotification(itemName, daystilExpiration, expirationDate);
-            tableRows[currentRow].className="table-warning";
+    // Check if there are less than 28 days til the item expires.
+    } else if (daysTilExpiration <= 35) {
+
+        currentRowObject.row.className="table-warning";
+    
+    }
+}
+*/
+
+// To be removed
+function checkAndNotify(currentRowObject) {
+    // Check if the item is expired
+    if (isNaN(currentRowObject.daysTilExpiration)) {
+        const n = createExpiredItemNotification(currentRowObject.itemName, currentRowObject.expirationDate);
+
+    // Check if there are less than 35 days til the item expires.
+    } else if (daysTilExpiration <= 35) {
+        const n = createExpirationWarningNotification(currentRowObject.itemName, currentRowObject.daysTilExpiration, currentRowObject.expirationDate);
+
+    }
+}
+
+class CheckboxController {
+    masterCheckbox;
+    itemCheckboxeArray;
+    checkBoxNo;
+
+    constructor(masterCheckbox, itemCheckboxeArray, checkBoxNo) {
+        this.masterCheckbox = masterCheckbox;
+        this.itemCheckboxeArray = itemCheckboxeArray;
+        this.checkBoxNo = checkBoxNo;
+        this.checkedCheckboxCounter = 0;
+    }
+
+    masterCheckboxToggle () {
+        if (this.masterCheckbox.checked == true) {
+            this.toggleAllCheckboxes(true);
+            this.checkedCheckboxCounter = this.checkBoxNo;
+
+        } else if (this.masterCheckbox.checked == false) {
+            this.toggleAllCheckboxes(false) ;
+            this.checkedCheckboxCounter = 0;
+
         }
     }
-};
 
-function colorExpiringRows () {
+    updateMasterCheckboxState (checkboxCheckedValue) {
+        if (checkboxCheckedValue == true) {
+            this.checkedCheckboxCounter++;
+            this.masterCheckbox.indeterminate = true;
+            
+        } else if (checkboxCheckedValue == false) {
+            this.checkedCheckboxCounter--;
 
-    // Return an array of nodes from a nodelist of tr elements from the inventory page
-    //const tableRows = [].slice.call(document.querySelectorAll("tr"), 1)
+        };
+
+        if (checkboxCheckedValue == false && this.checkedCheckboxCounter != 0) {
+            this.masterCheckbox.indeterminate = true;
+            this.masterCheckbox.checked = false;
+        
+        } else if (this.checkedCheckboxCounter == this.checkBoxNo) {
+            this.masterCheckbox.indeterminate = false;
+            this.masterCheckbox.checked = true;
+
+        } else if (this.checkedCheckboxCounter == 0) {
+            this.masterCheckbox.indeterminate = false;
+            this.masterCheckbox.checked = false;
+        };
+    }
+
+    toggleAllCheckboxes(checkedValue) {
+        // Toggle all inventory item checkboxes based on whether the masterCheckbox is checked or unchecked.
+        this.itemCheckboxeArray.forEach( itemCheckbox => {
+            itemCheckbox.checked = checkedValue;
+        });
+    }
+}
+
+function notificationFactory(title, text) {
+
+    return new Notification(title, { body:text })
+}
+
+function generateExpiredNotification(currentRowObject) {
+    // Create the notification when required.
+    const title ="Item Expired!!!";
+
+    const text = `${currentRowObject.itemName} expired on ${currentRowObject.expirationDate}.`;
+    
+    const notification = notificationFactory(title, text);
+
+    return notification;
+}
+function generateWarningNotification(currentRowObject) {
+    
+    const title = "Expiration Date Approaching!!!";
+    
+    const text = `${currentRowObject.itemName} due to expire in ${currentRowObject.daysTilExpiration} days on the ${currentRowObject.expirationDate}.`;
+    
+    const notification = notificationFactory(title, text);
+
+    return notification;
+}
+
+addEventListener("load", (event) => {
+
+    var permission = Notification.permission;
+
     const tableRows = document.querySelectorAll("tbody tr");
     
-    
-    
-    /*// Obtain the last table row
-    var lastRow = tableRows.length;
+    // Initialise the arrays for functions perform actions based upon the item expiration date.
+    let expiredActionArray = [addDangerClassName];
+    let expirationWarningActionArray = [addWarningClassName];
 
-    // Loop over the table rows
-    for (let currentRow = 1; currentRow < lastRow; currentRow++) {*/
-    tableRows.forEach(row => {
-        // Obtain the row item's daysTilExpiration.
-        let daystilExpiration = row.children[5].innerHTML;
-     
-        // Format the daysTilExpiration
-        daystilExpiration = daystilExpiration.split(" ")[1];
-        
-        daystilExpiration = Number(daystilExpiration);
-        
-        // Check if the item is expired
-        if (isNaN(daystilExpiration)) {
-            row.className="table-danger";
+    var rowManipulatorArray = [];
 
-        // Check if there are less than 28 days til the item expires.
-        } else if (daystilExpiration <= 35) {
-            row.className="table-warning";
-        }
-    });
-};
-
-function checkboxtoggle(checkedValue, selectCheckboxes) {
-
-    
-    for (let currentCheckBox = 0; currentCheckBox < selectCheckboxes.length; currentCheckBox++)
-        selectCheckboxes[currentCheckBox].checked = checkedValue;
-}
-addEventListener("load", (event) => {
-    
-    colorExpiringRows()
-    
-    var permission = Notification.permission;
-    
     // Check if the user has visited the inventory page previously
-    if (document.getElementById("hasVisited").value == "False") {
-        
+    //if (document.getElementById("hasVisited").value == "False") {
+    if (hasVisited == false) {
         // Check current notification permission   
         if (permission === "default") {
         
-            Notification.requestPermission().then((permission) => {
+            permission = Notification.requestPermission();
             
-                handlePermission(permission);
+            }
         
-            });
-        
-        } else {
-        
-            handlePermission(permission)
-        
+        // If permission has been granted, add the checkAndNotify function to the rowManipulatorArray
+
+        if (permission === "granted") {
+
+            expiredActionArray.push(generateExpiredNotification);
+            expirationWarningActionArray.push(generateWarningNotification);
         }
     }
+    
+    //const expirationHandler = new ExpirationHandler(expiredActionArray, expirationWarningActionArray);
+    //expirationHandler.checkExpiration((rowObjectCreator(tableRows[0])));
+    
+    const expirationHandler = expirationHandlerFactory(expiredActionArray, expirationWarningActionArray);
+    
+    rowManipulatorArray.push(expirationHandler);
+
+    console.log(rowManipulatorArray)
+    const tableManipulator= new TableManipulator(tableRows, rowManipulatorArray);
+
+    tableManipulator.iterateOverRows();
+
     // Create the event listener for when the master select box is ticked.
-    const masterSelectBox = document.querySelector("#masterSelectBox");
+    const masterCheckbox = document.querySelector("#masterSelectBox");
     
     const selectCheckboxes = document.querySelectorAll("tbody td input[type='checkbox']");     
     
-    const checkBoxNo = selectCheckboxes.length
+    const checkBoxNo = selectCheckboxes.length;
     
-    console.log("checkBoxNo: ", checkBoxNo)
-    checkedBoxCounter = 0
+    const checkboxController = new CheckboxController(masterCheckbox, selectCheckboxes, checkBoxNo);
 
-    masterSelectBox.addEventListener("change", (event) => {
-
-        if (masterSelectBox.checked == true) {
-            checkboxtoggle(true, selectCheckboxes);
-            checkedBoxCounter = checkBoxNo;
-
-        } else if (masterSelectBox.checked == false) {
-            checkboxtoggle(false, selectCheckboxes) ;
-            checkedBoxCounter = 0;
-
-        }
+    masterCheckbox.addEventListener("change", (event) => {
+        
+        checkboxController.masterCheckboxToggle();
 
     });
 
     // Add event listeners to each checkbox to trigger masterSelectBox's indeterminate state
 
-    selectCheckboxes.forEach(checkBox => {
-        checkBox.addEventListener ("change", (event) =>{
-            if (checkBox.checked == true) {
-                checkedBoxCounter++;
-                masterSelectBox.indeterminate = true;
+    selectCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener ("change", (event) =>{
 
-            } else if (checkBox.checked == false) {
-                checkedBoxCounter--;
-            };
-    
-            if (checkBox.checked == false && checkedBoxCounter != 0) {
-                masterSelectBox.indeterminate = true;
-            } else if (checkedBoxCounter == checkBoxNo) {
-                masterSelectBox.indeterminate = false;
-                masterSelectBox.checked = true;
-
-            } else if (checkedBoxCounter == 0) {
-                masterSelectBox.indeterminate = false;
-                masterSelectBox.checked = false;
-            };
+            checkboxController.updateMasterCheckboxState(checkbox.checked);
 
         });
     });
 
+
 });
+    
+/*
+First solution to the repeated loop and coniditional problem
+
+function notifyRow() {
+
+}
+
+function doNotNotifyRow() {
+
+}
+
+var notificationHandler = (permssion == "granted" ? notifyRow  : doNotNotifyRow)
+*/
