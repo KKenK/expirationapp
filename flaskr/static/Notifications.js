@@ -44,6 +44,22 @@ class RowObject {
 
 }
 
+function rowObjectCreator (row) {
+    //Encapsulating parsing logic
+
+    row = row;
+
+    daysTilExpiration = Number(row.children[5].getAttribute('value'));
+    console.log(daysTilExpiration, "in rowObjectCreator functions")
+    expirationDate = row.children[4].innerHTML;
+
+    itemName = row.children[1].innerHTML;
+
+    const rowObject = new RowObject(row, daysTilExpiration, expirationDate, itemName);
+
+    return rowObject;
+} 
+
 class tableData {
     elementTag;
     elementdataName;
@@ -68,22 +84,6 @@ class tableData {
         return tableDataElement
     }
 }
-
-function rowObjectCreator (row) {
-    //Encapsulating parsing logic
-
-    row = row;
-
-    daysTilExpiration = Number(row.children[5].innerHTML.split(" ")[1]);
- 
-    expirationDate = row.children[4].innerHTML;
-
-    itemName = row.children[1].innerHTML;
-
-    const rowObject = new RowObject(row, daysTilExpiration, expirationDate, itemName);
-
-    return rowObject;
-} 
 
 // To be removed
 class ExpirationHandler {
