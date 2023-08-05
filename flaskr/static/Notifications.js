@@ -50,7 +50,7 @@ function rowObjectCreator (row) {
     row = row;
 
     daysTilExpiration = Number(row.children[5].getAttribute('value'));
-    console.log(daysTilExpiration, "in rowObjectCreator functions")
+
     expirationDate = row.children[4].innerHTML;
 
     itemName = row.children[1].innerHTML;
@@ -59,6 +59,54 @@ function rowObjectCreator (row) {
 
     return rowObject;
 } 
+
+function populateInventoryTable(tableBodyElement, inventoryList) {
+
+    inventoryList.forEach(item => {
+
+        const row = document.createElement("tr");
+        
+        const itemCheckboxTd = document.createElement("td")
+        const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]});
+        const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
+        itemCheckboxTd.appendChild(itemCheckbox.makeElement());
+        itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
+    
+        row.appendChild(itemCheckboxTd);
+    
+    
+        const itemName = new tableData("td", item["itemName"], {"name":"itemName"});
+        row.appendChild(itemName.makeElement());
+
+        const itemBrand = new tableData("td", item["itemBrand"], {"name":"itemBrand"});
+        row.appendChild(itemBrand.makeElement());    
+        
+        const itemQuantity = new tableData("td", item["quantity"], {"name":"quantity"});
+        row.appendChild(itemQuantity.makeElement());    
+
+        const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
+        row.appendChild(itemExpirationDate.makeElement());   
+
+        const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"expirationDate", "value": item["daysTilExpiration"]});
+        row.appendChild(itemDaysTilExpiration.makeElement()); 
+
+
+    
+        const itemEditLinkTd = document.createElement("td");
+        const itemEditLink = new tableData("a", "edit", {"href": `/editItem/${item["id"]}`});
+        itemEditLinkTd.appendChild(itemEditLink.makeElement());
+        row.appendChild(itemEditLinkTd);
+
+        const itemDeleteLinkTd = document.createElement("td");
+        const itemDeleteLink = new tableData("a", "delete", {"href": `/removeSelected/${item["id"]}`});
+        itemDeleteLinkTd.appendChild(itemDeleteLink.makeElement());
+        row.appendChild(itemDeleteLinkTd);
+    
+        tableBodyElement.appendChild(row);
+    
+    });
+
+}
 
 class tableData {
     elementTag;
@@ -133,12 +181,44 @@ function expirationHandlerFactory(expiredActionArray, expirationWarningActionArr
     return checkExpiration;
 }
 
+function formatExpiredInnerHTML(currentRowObject) {
+    currentRowObject.row.children[5].innerHTML = "Expired"
+}
+
 function addWarningClassName(currentRowObject) {
     currentRowObject.row.className="table-warning";
 }
 
 function addDangerClassName(currentRowObject) {
     currentRowObject.row.className="table-danger";
+}
+
+
+function notificationFactory(title, text) {
+
+    return new Notification(title, { body:text })
+}
+
+function generateExpiredNotification(currentRowObject) {
+    // Create the notification when required.
+    const title ="Item Expired!!!";
+
+    const text = `${currentRowObject.itemName} expired ${currentRowObject.daysTilExpiration} days ago.`;
+    
+    const notification = notificationFactory(title, text);
+
+    return notification;
+}
+
+function generateWarningNotification(currentRowObject) {
+    
+    const title = "Expiration Date Approaching!!!";
+    
+    const text = `${currentRowObject.itemName} due to expire in ${currentRowObject.daysTilExpiration} days on the ${currentRowObject.expirationDate}.`;
+    
+    const notification = notificationFactory(title, text);
+
+    return notification;
 }
 
 class CheckboxController {
@@ -197,34 +277,7 @@ class CheckboxController {
     }
 }
 
-function notificationFactory(title, text) {
-
-    return new Notification(title, { body:text })
-}
-
-function generateExpiredNotification(currentRowObject) {
-    // Create the notification when required.
-    const title ="Item Expired!!!";
-
-    const text = `${currentRowObject.itemName} expired on ${currentRowObject.expirationDate}.`;
-    
-    const notification = notificationFactory(title, text);
-
-    return notification;
-}
-
-function generateWarningNotification(currentRowObject) {
-    
-    const title = "Expiration Date Approaching!!!";
-    
-    const text = `${currentRowObject.itemName} due to expire in ${currentRowObject.daysTilExpiration} days on the ${currentRowObject.expirationDate}.`;
-    
-    const notification = notificationFactory(title, text);
-
-    return notification;
-}
-
-async function populateInventoryTable() {
+async function requestInventoryList() {
     const requestURL = 'http://127.0.0.1:5000/inventoryJSON';
 
     const request = new Request(requestURL);
@@ -241,57 +294,14 @@ addEventListener("load", (event) => {
   
     tableBody = document.querySelector("tbody");
     
-    inventoryList.forEach(item => {
-
-        const row = document.createElement("tr");
-        
-        const itemCheckboxTd = document.createElement("td")
-        const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]});
-        const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
-        itemCheckboxTd.appendChild(itemCheckbox.makeElement());
-        itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
-    
-        row.appendChild(itemCheckboxTd);
-    
-    
-        const itemName = new tableData("td", item["itemName"], {"name":"itemName"});
-        row.appendChild(itemName.makeElement());
-
-        const itemBrand = new tableData("td", item["itemBrand"], {"name":"itemBrand"});
-        row.appendChild(itemBrand.makeElement());    
-        
-        const itemQuantity = new tableData("td", item["quantity"], {"name":"quantity"});
-        row.appendChild(itemQuantity.makeElement());    
-
-        const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
-        row.appendChild(itemExpirationDate.makeElement());   
-
-        const itemDaysTilExpiration = new tableData("td", item["daysTilExpiration"], {"name":"expirationDate", "value": item["daysTilExpiration"]});
-        row.appendChild(itemDaysTilExpiration.makeElement()); 
-
-
-    
-        const itemEditLinkTd = document.createElement("td");
-        const itemEditLink = new tableData("a", "edit", {"href": `/editItem/${item["id"]}`});
-        itemEditLinkTd.appendChild(itemEditLink.makeElement());
-        row.appendChild(itemEditLinkTd);
-
-        const itemDeleteLinkTd = document.createElement("td");
-        const itemDeleteLink = new tableData("a", "delete", {"href": `/removeSelected/${item["id"]}`});
-        itemDeleteLinkTd.appendChild(itemDeleteLink.makeElement());
-        row.appendChild(itemDeleteLinkTd);
-    
-        tableBody.appendChild(row);
-    
-    });
-
+    populateInventoryTable(tableBody, inventoryList)
 
     var permission = Notification.permission;
 
     const tableRows = document.querySelectorAll("tbody tr");
     
     // Initialise the arrays for functions perform actions based upon the item expiration date.
-    let expiredActionArray = [addDangerClassName];
+    let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
     let expirationWarningActionArray = [addWarningClassName];
 
     var rowManipulatorArray = [];
