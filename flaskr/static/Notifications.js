@@ -7,17 +7,25 @@ class TableManipulator {
     constructor(tableRows, rowManipulatorArray) {
         this.tableRows = tableRows;
         this.rowManipulatorArray = rowManipulatorArray;
+
     }
     
     iterateOverRows() {
+
         this.tableRows.forEach(row => {
+
             const currentRowObject = rowObjectCreator(row)
+
             this.rowManipulatorArray.forEach( rowManipulator =>{
-                console.log(typeof(currentRowObject.daysTilExpiration))
+
                 rowManipulator(currentRowObject);
+
             });            
+
         });
+
     }
+
 } 
 
 class RowObject {
@@ -34,6 +42,31 @@ class RowObject {
   
     }
 
+}
+
+class tableData {
+    elementTag;
+    elementdataName;
+    itemAttributeDict;
+
+    constructor(elementTag, elementdataName, itemAttributeDict) {
+        this.elementTag = elementTag;
+        this.elementdataName = elementdataName;
+        this.itemAttributeDict = itemAttributeDict;
+    }
+    
+    makeElement() {
+        
+        const tableDataElement = document.createElement(this.elementTag);
+        
+        Object.keys(this.itemAttributeDict).forEach(key => {
+            tableDataElement.setAttribute(key, this.itemAttributeDict[key])
+        })
+        
+        tableDataElement.innerHTML = this.elementdataName;
+
+        return tableDataElement
+    }
 }
 
 function rowObjectCreator (row) {
@@ -65,7 +98,7 @@ class ExpirationHandler {
     checkExpiration(currentRowObject) {
         //Determines the item is expiring/expired and determines which functions should be called on it.
         if(currentRowObject.daysTilExpiration != NaN || currentRowObject.daysTilExpiration < 35) {
-            console.log(currentRowObject.daysTilExpiration)
+
             const expirationStatusActionArray = (isNaN(currentRowObject.daysTilExpiration) ? this.expiredActionArray : this.expirationWarningActionArray);
 
             expirationStatusActionArray.forEach(expirationAction => {
@@ -80,14 +113,13 @@ class ExpirationHandler {
 
 }
 
-
 function expirationHandlerFactory(expiredActionArray, expirationWarningActionArray) {
 //Factory function to retain the state of the arrays inputted
     function checkExpiration(currentRowObject) {
         //Determines the item is expiring/expired and determines which functions should be called on it.
-        if(isNaN(currentRowObject.daysTilExpiration) || currentRowObject.daysTilExpiration < 35) {
-            console.log(currentRowObject.daysTilExpiration);
-            const expirationStatusActionArray = (isNaN(currentRowObject.daysTilExpiration) ? expiredActionArray : expirationWarningActionArray);
+        if(currentRowObject.daysTilExpiration < 35) {
+
+            const expirationStatusActionArray = (currentRowObject.daysTilExpiration <= 0 ? expiredActionArray : expirationWarningActionArray);
 
             expirationStatusActionArray.forEach(expirationAction => {
         
@@ -101,58 +133,12 @@ function expirationHandlerFactory(expiredActionArray, expirationWarningActionArr
     return checkExpiration;
 }
 
-function createExpirationWarningNotification(currentRowObject) {
-    // Create the notification when required.
-    //TODO const img = "/to-do-notifications/img/icon-128.png";
-    const text = `${currentRowObject.itemName} due to expire in ${currentRowObject.daysTilExpiration} days on the ${currentRowObject.expirationDate}.`;
-    const notification = new Notification("Item Expiration", { body: text /*, icon: img*/ });
-}
-    
-function createExpiredItemNotification(currentRowObject) {
-    // Create the notification when required.
-    //TODO const img = "/to-do-notifications/img/icon-128.png";
-    const text = `${currentRowObject.itemName} expired on ${currentRowObject.expirationDate}.`;
-    const notification = new Notification("Item Expired!!!", { body: text /*, icon: img*/ });
-}
-
-
 function addWarningClassName(currentRowObject) {
     currentRowObject.row.className="table-warning";
 }
 
 function addDangerClassName(currentRowObject) {
     currentRowObject.row.className="table-danger";
-}
-
-
-/*
-//Look at how the previous repeated condition was solved.
-function checkExpirationAndColour(currentRowObject) {
-    // Check if the item is expired
-    if (isNaN(currentRowObject.daysTilExpiration)) {
-        
-        currentRowObject.row.className="table-danger";
-
-    // Check if there are less than 28 days til the item expires.
-    } else if (daysTilExpiration <= 35) {
-
-        currentRowObject.row.className="table-warning";
-    
-    }
-}
-*/
-
-// To be removed
-function checkAndNotify(currentRowObject) {
-    // Check if the item is expired
-    if (isNaN(currentRowObject.daysTilExpiration)) {
-        const n = createExpiredItemNotification(currentRowObject.itemName, currentRowObject.expirationDate);
-
-    // Check if there are less than 35 days til the item expires.
-    } else if (daysTilExpiration <= 35) {
-        const n = createExpirationWarningNotification(currentRowObject.itemName, currentRowObject.daysTilExpiration, currentRowObject.expirationDate);
-
-    }
 }
 
 class CheckboxController {
@@ -226,6 +212,7 @@ function generateExpiredNotification(currentRowObject) {
 
     return notification;
 }
+
 function generateWarningNotification(currentRowObject) {
     
     const title = "Expiration Date Approaching!!!";
@@ -237,7 +224,67 @@ function generateWarningNotification(currentRowObject) {
     return notification;
 }
 
+async function populateInventoryTable() {
+    const requestURL = 'http://127.0.0.1:5000/inventoryJSON';
+
+    const request = new Request(requestURL);
+
+    const response = await fetch(request);
+    const inventoryList = await response.json();
+
+    console.log(inventoryList);
+
+
+}
+
 addEventListener("load", (event) => {
+  
+    tableBody = document.querySelector("tbody");
+    
+    inventoryList.forEach(item => {
+
+        const row = document.createElement("tr");
+        
+        const itemCheckboxTd = document.createElement("td")
+        const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]});
+        const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
+        itemCheckboxTd.appendChild(itemCheckbox.makeElement());
+        itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
+    
+        row.appendChild(itemCheckboxTd);
+    
+    
+        const itemName = new tableData("td", item["itemName"], {"name":"itemName"});
+        row.appendChild(itemName.makeElement());
+
+        const itemBrand = new tableData("td", item["itemBrand"], {"name":"itemBrand"});
+        row.appendChild(itemBrand.makeElement());    
+        
+        const itemQuantity = new tableData("td", item["quantity"], {"name":"quantity"});
+        row.appendChild(itemQuantity.makeElement());    
+
+        const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
+        row.appendChild(itemExpirationDate.makeElement());   
+
+        const itemDaysTilExpiration = new tableData("td", item["daysTilExpiration"], {"name":"expirationDate", "value": item["daysTilExpiration"]});
+        row.appendChild(itemDaysTilExpiration.makeElement()); 
+
+
+    
+        const itemEditLinkTd = document.createElement("td");
+        const itemEditLink = new tableData("a", "edit", {"href": `/editItem/${item["id"]}`});
+        itemEditLinkTd.appendChild(itemEditLink.makeElement());
+        row.appendChild(itemEditLinkTd);
+
+        const itemDeleteLinkTd = document.createElement("td");
+        const itemDeleteLink = new tableData("a", "delete", {"href": `/removeSelected/${item["id"]}`});
+        itemDeleteLinkTd.appendChild(itemDeleteLink.makeElement());
+        row.appendChild(itemDeleteLinkTd);
+    
+        tableBody.appendChild(row);
+    
+    });
+
 
     var permission = Notification.permission;
 
@@ -275,7 +322,6 @@ addEventListener("load", (event) => {
     
     rowManipulatorArray.push(expirationHandler);
 
-    console.log(rowManipulatorArray)
     const tableManipulator= new TableManipulator(tableRows, rowManipulatorArray);
 
     tableManipulator.iterateOverRows();
@@ -304,8 +350,7 @@ addEventListener("load", (event) => {
 
         });
     });
-
-
+  
 });
     
 /*
