@@ -21,7 +21,7 @@
             <button type="submit" form="itemSelectForm">Remove Selected</button>
         </ul>
         
-        <form>
+        <form action="/removeSelected/" method="post" id="itemSelectForm"> 
 
             <table class="table align-middle mb-0 bg-white table-hover">
         
@@ -42,8 +42,6 @@
                     </tr>            
         
                 </thead>
-
-                <form action="/removeSelected/" method="post" id="itemSelectForm"> 
 
                     <tbody>
 
@@ -71,12 +69,5 @@
         </form>
 
     </main>
-
-<script>
-
-    hasVisited = {{ hasVisited|tojson }};
-    inventoryList = {{ inventoryList|tojson }};
-
-</script>
 
 {% endblock %}

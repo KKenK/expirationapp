@@ -341,7 +341,7 @@ addEventListener("load", (event) => {
 
         // Check if the user has visited the inventory page previously
         //if (document.getElementById("hasVisited").value == "False") {
-        if (hasVisited == false) {
+        if (request["hasVisited"] == false) {
             // Check current notification permission   
             if (permission === "default") {
             
