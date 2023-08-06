@@ -20,29 +20,31 @@
             <li><a href="/addItem">Add New</a></li>
             <button type="submit" form="itemSelectForm">Remove Selected</button>
         </ul>
+        
+        <form action="/removeSelected/" method="post" id="itemSelectForm">   
+        
+            <table class="table align-middle mb-0 bg-white table-hover">
     
-        <table class="table align-middle mb-0 bg-white table-hover">
+                <thead class="bg-light">
+                    <tr>
+                        <th>
+                            <input type="checkbox" class="form-check-input" id="masterSelectBox">
+                            <label for="selectAll"> Select </label>
+                        </th>
+                        <th>Item</th>
+                        <th>Brand</th>
+                        <th>Quantity</th>                    
+                        <th>Expiration Date</th>
+                        <th>Expires In</th>
+                        <th>-</th>
+                        <th>-</th>   
+                    </tr>            
+        
+                </thead>
     
-            <thead class="bg-light">
-                <tr>
-                    <th>
-                        <input type="checkbox" class="form-check-input" id="masterSelectBox">
-                        <label for="selectAll"> Select </label>
-                    </th>
-                    <th>Item</th>
-                    <th>Brand</th>
-                    <th>Quantity</th>                    
-                    <th>Expiration Date</th>
-                    <th>Expires In</th>
-                    <th>-</th>
-                    <th>-</th>   
-                </tr>            
-    
-            </thead>
-    
-            <tbody>
+                <tbody>
                 <!-- Loop through the inventory data base and return items-->
-                <form action="/removeSelected/" method="post" id="itemSelectForm">
+
                     {% for item in inventoryList %}
                         <tr>
                             <td>
@@ -59,11 +61,13 @@
                         </tr>          
                     {% endfor %}
 
-                </form>
-            </tbody>
+
+                </tbody>
+            
+            </table>
         
-        </table>
-        
+        </form>        
+    
     </main>
 
 <script>
