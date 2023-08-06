@@ -308,69 +308,71 @@ addEventListener("load", (event) => {
         Object.keys(response).forEach(key => {
             request[key] = response[key];
         })
+
         const inventoryList = request["inventoryList"];
 
+        // Create the event listener for when the master select box is ticked.
+        const masterCheckbox = document.querySelector("#masterSelectBox");
+
+        const checkBoxNo = inventoryList.length;
+        
+        const checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
+        
+        masterCheckbox.addEventListener("change", (event) => {
+            
+            checkboxController.masterCheckboxToggle();
+
+        });
+
+        let tableBody = document.querySelector("tbody");
+        
+
+        populateInventoryTable(tableBody, inventoryList, checkboxController);
+
+        var permission = Notification.permission;
+
+        const tableRows = document.querySelectorAll("tbody tr");
+        
+        // Initialise the arrays for functions perform actions based upon the item expiration date.
+        let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
+        let expirationWarningActionArray = [addWarningClassName];
+
+        var rowManipulatorArray = [];
+
+        // Check if the user has visited the inventory page previously
+        //if (document.getElementById("hasVisited").value == "False") {
+        if (hasVisited == false) {
+            // Check current notification permission   
+            if (permission === "default") {
+            
+                permission = Notification.requestPermission();
+                
+            }
+            
+            // If permission has been granted, add the checkAndNotify function to the rowManipulatorArray
+
+            if (permission === "granted") {
+
+                expiredActionArray.push(generateExpiredNotification);
+                expirationWarningActionArray.push(generateWarningNotification);
+            }
+        }
+        
+        //const expirationHandler = new ExpirationHandler(expiredActionArray, expirationWarningActionArray);
+        //expirationHandler.checkExpiration((rowObjectCreator(tableRows[0])));
+        
+        const expirationHandler = expirationHandlerFactory(expiredActionArray, expirationWarningActionArray);
+        
+        rowManipulatorArray.push(expirationHandler);
+
+        const tableManipulator= new TableManipulator(tableRows, rowManipulatorArray);
+
+        tableManipulator.iterateOverRows();
      
     
     });
 
-    // Create the event listener for when the master select box is ticked.
-    const masterCheckbox = document.querySelector("#masterSelectBox");
 
-    const checkBoxNo = inventoryList.length;
-    
-    const checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
-    
-    masterCheckbox.addEventListener("change", (event) => {
-        
-        checkboxController.masterCheckboxToggle();
-
-    });
-
-    let tableBody = document.querySelector("tbody");
-    
-
-    populateInventoryTable(tableBody, inventoryList, checkboxController);
-
-    var permission = Notification.permission;
-
-    const tableRows = document.querySelectorAll("tbody tr");
-    
-    // Initialise the arrays for functions perform actions based upon the item expiration date.
-    let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
-    let expirationWarningActionArray = [addWarningClassName];
-
-    var rowManipulatorArray = [];
-
-    // Check if the user has visited the inventory page previously
-    //if (document.getElementById("hasVisited").value == "False") {
-    if (hasVisited == false) {
-        // Check current notification permission   
-        if (permission === "default") {
-        
-            permission = Notification.requestPermission();
-            
-        }
-        
-        // If permission has been granted, add the checkAndNotify function to the rowManipulatorArray
-
-        if (permission === "granted") {
-
-            expiredActionArray.push(generateExpiredNotification);
-            expirationWarningActionArray.push(generateWarningNotification);
-        }
-    }
-    
-    //const expirationHandler = new ExpirationHandler(expiredActionArray, expirationWarningActionArray);
-    //expirationHandler.checkExpiration((rowObjectCreator(tableRows[0])));
-    
-    const expirationHandler = expirationHandlerFactory(expiredActionArray, expirationWarningActionArray);
-    
-    rowManipulatorArray.push(expirationHandler);
-
-    const tableManipulator= new TableManipulator(tableRows, rowManipulatorArray);
-
-    tableManipulator.iterateOverRows();
   
 });
     
