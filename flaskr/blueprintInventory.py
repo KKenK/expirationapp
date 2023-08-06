@@ -28,21 +28,8 @@ bp = Blueprint('blueprintInventory', __name__)
 
 @bp.route('/', endpoint="index", methods=['GET'])
 def inventoryPage():
-
-    inventoryGetter = initialiseInventoryGetter()
-    
-    # Return the users inventory
-    inventoryList = inventoryGetter.getInventory()
-
-    if 'hasVisited' not in session:
-
-        session['hasVisited'] = False
-
-        return render_template('inventoryPage.html', inventoryList = inventoryList, hasVisited = session['hasVisited'])
-
-    session['hasVisited'] = True
-    
-    return render_template('inventoryPage.html', inventoryList = inventoryList, hasVisited = session['hasVisited'])
+   
+    return render_template('inventoryPage.html')
 
 @bp.route('/inventoryJSON', methods=['GET'])
 def jsonInventoryrequest():
@@ -51,7 +38,10 @@ def jsonInventoryrequest():
     
     # Return the users inventory
     inventoryList = inventoryGetter.getInventory()   
-    
+
+    for item in inventoryList:
+        item['expirationDate'] = str(item['expirationDate'])
+
     # Check if the page has been visited in this session.
     if 'hasVisited' not in session:
 
@@ -61,4 +51,4 @@ def jsonInventoryrequest():
 
     jsonInventoryObject = json.JSONEncoder().encode({'hasVisited': session['hasVisited'], 'inventoryList': inventoryList})
 
-    return jsonInventoryObject
+    return jsonInventoryObject 
