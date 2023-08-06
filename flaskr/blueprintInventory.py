@@ -43,3 +43,22 @@ def inventoryPage():
     session['hasVisited'] = True
     
     return render_template('inventoryPage.html', inventoryList = inventoryList, hasVisited = session['hasVisited'])
+
+@bp.route('/inventoryJSON', methods=['GET'])
+def jsonInventoryrequest():
+ 
+    inventoryGetter = initialiseInventoryGetter()
+    
+    # Return the users inventory
+    inventoryList = inventoryGetter.getInventory()   
+    
+    # Check if the page has been visited in this session.
+    if 'hasVisited' not in session:
+
+        session['hasVisited'] = False
+    else:
+        session['hasVisited'] = True
+
+    jsonInventoryObject = json.JSONEncoder().encode({'hasVisited': session['hasVisited'], 'inventoryList': inventoryList})
+
+    return jsonInventoryObject

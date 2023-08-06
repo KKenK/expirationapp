@@ -15,60 +15,68 @@
         <div>
             <input type="hidden" id="hasVisited" value="hasVisited"
         </div>
- >-->   
+ -->   
         <ul>
             <li><a href="/addItem">Add New</a></li>
             <button type="submit" form="itemSelectForm">Remove Selected</button>
         </ul>
-    
-        <table class="table align-middle mb-0 bg-white table-hover">
-    
-            <thead class="bg-light">
-                <tr>
-                    <th>
-                        <input type="checkbox" class="form-check-input" id="masterSelectBox">
-                        <label for="selectAll"> Select </label>
-                    </th>
-                    <th>Item</th>
-                    <th>Brand</th>
-                    <th>Quantity</th>                    
-                    <th>Expiration Date</th>
-                    <th>Expires In</th>
-                    <th>-</th>
-                    <th>-</th>   
-                </tr>            
-    
-            </thead>
-    
-            <tbody>
-                <!-- Loop through the inventory data base and return items-->
-                <form action="/removeSelected/" method="post" id="itemSelectForm">
-                    {% for item in inventoryList %}
-                        <tr>
-                            <td>
-                                <input type="checkbox" class="form-check-input" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
-                                <label for="selectId">Select</label>
-                            </td>
-                            <td name="itemName">{{ item["itemName"] }}</td>
-                            <td name="itemBrand">{{ item["itemBrand"] }}</td>
-                            <td name="itemQuantity">{{ item["quantity"] }}</td>
-                            <td name="expirationDate">{{ item["expirationDate"] }}</td>
-                            <td name="daysTilExpiration" value="{{ item['daysTilExpiration'] }}"> {{ item["daysTilExpiration"] }}</td>
-                            <td><a href="/editItem/{{ item['id'] }}">edit</a></td>
-                            <td><a href="/removeSelected/{{ item['id'] }}">delete</a></td>
-                        </tr>          
-                    {% endfor %}
+        
+        <form>
 
-                </form>
-            </tbody>
+            <table class="table align-middle mb-0 bg-white table-hover">
         
-        </table>
+                <thead class="bg-light">
+                
+                    <tr>
+                        <th>
+                            <input type="checkbox" class="form-check-input" id="masterSelectBox">
+                            <label for="selectAll"> Select </label>
+                        </th>
+                        <th>Item</th>
+                        <th>Brand</th>
+                        <th>Quantity</th>                    
+                        <th>Expiration Date</th>
+                        <th>Expires In</th>
+                        <th>-</th>
+                        <th>-</th>   
+                    </tr>            
         
+                </thead>
+
+                <form action="/removeSelected/" method="post" id="itemSelectForm"> 
+
+                    <tbody>
+
+                        <!-- Loop through the inventory data base and return items-->
+                        <!--{% for item in inventoryList %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="form-check-input" name="item{{ item['id'] }}" id=" {{ item['id'] }}" value="{{ item['id'] }}">
+                                    <label for="selectId">Select</label>
+                                </td>
+                                <td name="itemName">{{ item["itemName"] }}</td>
+                                <td name="itemBrand">{{ item["itemBrand"] }}</td>
+                                <td name="itemQuantity">{{ item["quantity"] }}</td>
+                                <td name="expirationDate">{{ item["expirationDate"] }}</td>
+                                <td name="daysTilExpiration" value="{{ item['daysTilExpiration'] }}"> {{ item["daysTilExpiration"] }} days</td>
+                                <td><a href="/editItem/{{ item['id'] }}">edit</a></td>
+                                <td><a href="/removeSelected/{{ item['id'] }}">delete</a></td>
+                            </tr>          
+                        {% endfor %}-->
+                    
+                    </tbody>             
+
+            </table>
+        
+        </form>
+
     </main>
 
 <script>
+
     hasVisited = {{ hasVisited|tojson }};
     inventoryList = {{ inventoryList|tojson }};
+
 </script>
 
 {% endblock %}

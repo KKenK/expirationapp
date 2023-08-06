@@ -45,7 +45,7 @@ class RowObject {
 }
 
 function rowObjectCreator (row) {
-    //Encapsulating parsing logic
+    //Encapsulating parsing logic.
 
     row = row;
 
@@ -60,18 +60,44 @@ function rowObjectCreator (row) {
     return rowObject;
 } 
 
+class tableData {
+    elementTag;
+    elementdataName;
+    itemAttributeDict;
+
+    constructor(elementTag, elementdataName, itemAttributeDict) {
+        this.elementTag = elementTag;
+        this.elementdataName = elementdataName;
+        this.itemAttributeDict = itemAttributeDict;
+    }
+    
+    makeElement() {
+    // Creates an HTML element to represent the tableData object.     
+        const tableDataElement = document.createElement(this.elementTag);
+        
+        Object.keys(this.itemAttributeDict).forEach(key => {
+            tableDataElement.setAttribute(key, this.itemAttributeDict[key])
+        })
+        
+        tableDataElement.innerHTML = this.elementdataName;
+
+        return tableDataElement
+    }
+}
+
 function populateInventoryTable(tableBodyElement, inventoryList) {
 
     inventoryList.forEach(item => {
 
-        const row = document.createElement("tr");
+        let row = document.createElement("tr");
         
         const itemCheckboxTd = document.createElement("td")
         const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]});
         const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
+    
         itemCheckboxTd.appendChild(itemCheckbox.makeElement());
         itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
-    
+
         row.appendChild(itemCheckboxTd);
     
     
@@ -90,7 +116,6 @@ function populateInventoryTable(tableBodyElement, inventoryList) {
         const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"expirationDate", "value": item["daysTilExpiration"]});
         row.appendChild(itemDaysTilExpiration.makeElement()); 
 
-
     
         const itemEditLinkTd = document.createElement("td");
         const itemEditLink = new tableData("a", "edit", {"href": `/editItem/${item["id"]}`});
@@ -103,34 +128,9 @@ function populateInventoryTable(tableBodyElement, inventoryList) {
         row.appendChild(itemDeleteLinkTd);
     
         tableBodyElement.appendChild(row);
-    
+
     });
-
-}
-
-class tableData {
-    elementTag;
-    elementdataName;
-    itemAttributeDict;
-
-    constructor(elementTag, elementdataName, itemAttributeDict) {
-        this.elementTag = elementTag;
-        this.elementdataName = elementdataName;
-        this.itemAttributeDict = itemAttributeDict;
-    }
     
-    makeElement() {
-        
-        const tableDataElement = document.createElement(this.elementTag);
-        
-        Object.keys(this.itemAttributeDict).forEach(key => {
-            tableDataElement.setAttribute(key, this.itemAttributeDict[key])
-        })
-        
-        tableDataElement.innerHTML = this.elementdataName;
-
-        return tableDataElement
-    }
 }
 
 // To be removed
@@ -291,8 +291,8 @@ async function requestInventoryList() {
 }
 
 addEventListener("load", (event) => {
-  
-    tableBody = document.querySelector("tbody");
+    
+    let tableBody = document.querySelector("tbody");
     
     populateInventoryTable(tableBody, inventoryList)
 
@@ -314,7 +314,7 @@ addEventListener("load", (event) => {
         
             permission = Notification.requestPermission();
             
-            }
+        }
         
         // If permission has been granted, add the checkAndNotify function to the rowManipulatorArray
 
