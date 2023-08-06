@@ -85,17 +85,28 @@ class tableData {
     }
 }
 
-function populateInventoryTable(tableBodyElement, inventoryList) {
+function populateInventoryTable(tableBodyElement, inventoryList, checkboxController) {
 
     inventoryList.forEach(item => {
 
         let row = document.createElement("tr");
         
         const itemCheckboxTd = document.createElement("td")
-        const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]});
+        const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]}); 
         const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
+        
+        
+        const itemCheckboxElement = itemCheckbox.makeElement();
+        
+        checkboxController.itemCheckboxeArray.push(itemCheckboxElement)
     
-        itemCheckboxTd.appendChild(itemCheckbox.makeElement());
+        // Add event listener to checkbox element to trigger masterSelectBox's indeterminate state
+        itemCheckboxElement.addEventListener("change", (event) =>{
+
+            checkboxController.updateMasterCheckboxState(itemCheckboxElement.checked);
+        });
+        
+        itemCheckboxTd.appendChild(itemCheckboxElement);
         itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
 
         row.appendChild(itemCheckboxTd);
@@ -226,11 +237,12 @@ class CheckboxController {
     itemCheckboxeArray;
     checkBoxNo;
 
-    constructor(masterCheckbox, itemCheckboxeArray, checkBoxNo) {
+    constructor(masterCheckbox, checkBoxNo) {
         this.masterCheckbox = masterCheckbox;
-        this.itemCheckboxeArray = itemCheckboxeArray;
         this.checkBoxNo = checkBoxNo;
+        this.itemCheckboxeArray = [];
         this.checkedCheckboxCounter = 0;
+
     }
 
     masterCheckboxToggle () {
@@ -284,17 +296,41 @@ async function requestInventoryList() {
 
     const response = await fetch(request);
     const inventoryList = await response.json();
-
-    console.log(inventoryList);
-
-
+    
+    return inventoryList;
 }
 
 addEventListener("load", (event) => {
     
+    const request = {};
+    
+    requestInventoryList().then(response => {
+        Object.keys(response).forEach(key => {
+            request[key] = response[key];
+        })
+        const inventoryList = request["inventoryList"];
+
+     
+    
+    });
+
+    // Create the event listener for when the master select box is ticked.
+    const masterCheckbox = document.querySelector("#masterSelectBox");
+
+    const checkBoxNo = inventoryList.length;
+    
+    const checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
+    
+    masterCheckbox.addEventListener("change", (event) => {
+        
+        checkboxController.masterCheckboxToggle();
+
+    });
+
     let tableBody = document.querySelector("tbody");
     
-    populateInventoryTable(tableBody, inventoryList)
+
+    populateInventoryTable(tableBody, inventoryList, checkboxController);
 
     var permission = Notification.permission;
 
@@ -335,31 +371,6 @@ addEventListener("load", (event) => {
     const tableManipulator= new TableManipulator(tableRows, rowManipulatorArray);
 
     tableManipulator.iterateOverRows();
-
-    // Create the event listener for when the master select box is ticked.
-    const masterCheckbox = document.querySelector("#masterSelectBox");
-    
-    const selectCheckboxes = document.querySelectorAll("tbody td input[type='checkbox']");     
-    
-    const checkBoxNo = selectCheckboxes.length;
-    
-    const checkboxController = new CheckboxController(masterCheckbox, selectCheckboxes, checkBoxNo);
-
-    masterCheckbox.addEventListener("change", (event) => {
-        
-        checkboxController.masterCheckboxToggle();
-
-    });
-
-    // Add event listeners to each checkbox to trigger masterSelectBox's indeterminate state
-
-    selectCheckboxes.forEach(checkbox => {
-        checkbox.addEventListener ("change", (event) =>{
-
-            checkboxController.updateMasterCheckboxState(checkbox.checked);
-
-        });
-    });
   
 });
     
