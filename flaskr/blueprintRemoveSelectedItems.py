@@ -35,7 +35,7 @@ def removeSelectedItemsPage():
     itemGetter = initialise_itemGetter()
 
     selectedItemIdList = [itemId for itemId in request.form.values()]
-    print(selectedItemIdList)
+
     selectedItemsList = itemGetter.getMultipleItems(selectedItemIdList, placeholder_maker.PlaceholderMaker)
 
     return render_template("removeSelectedConfirmation.html", selectedItemsList=selectedItemsList)
