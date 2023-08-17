@@ -26,7 +26,7 @@ class TableManipulator {
 
     }
 
-} 
+}
 
 class RowObject {
     
@@ -77,11 +77,11 @@ class tableData {
         
         Object.keys(this.itemAttributeDict).forEach(key => {
             tableDataElement.setAttribute(key, this.itemAttributeDict[key])
-        })
+        });
         
         tableDataElement.innerHTML = this.elementdataName;
 
-        return tableDataElement
+        return tableDataElement;
     }
 }
 
@@ -91,7 +91,7 @@ function populateInventoryTable(tableBodyElement, inventoryList, checkboxControl
 
         let row = document.createElement("tr");
         
-        const itemCheckboxTd = document.createElement("td")
+        const itemCheckboxTd = document.createElement("td");
         const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]}); 
         const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
         
@@ -127,7 +127,6 @@ function populateInventoryTable(tableBodyElement, inventoryList, checkboxControl
         const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"expirationDate", "value": item["daysTilExpiration"]});
         row.appendChild(itemDaysTilExpiration.makeElement()); 
 
-    
         const itemEditLinkTd = document.createElement("td");
         const itemEditLink = new tableData("a", "edit", {"href": `/editItem/${item["id"]}`});
         itemEditLinkTd.appendChild(itemEditLink.makeElement());
