@@ -299,6 +299,45 @@ async function requestInventoryList() {
     return inventoryList;
 }
 
+function populateRemoveSelectedDialog(tableRows, removeSelectedDialog) {
+    
+    let selectedRows = [];
+
+    let removeSelectedDialogTable =  removeSelectedDialog.querySelector("tbody");
+
+    tableRows.forEach(row => {
+        
+        if (row.querySelector("input").checked == true) {
+            
+            const removeSelectedDialogTableRow = row.cloneNode(true);
+
+            removeSelectedDialogTableRow.querySelector("td:nth-of-type(8)").remove();
+            removeSelectedDialogTableRow.querySelector("td:nth-of-type(7)").remove();
+            removeSelectedDialogTableRow.querySelector("td:nth-of-type(3)").remove();
+            removeSelectedDialogTableRow.querySelector("td:nth-of-type(1)").remove();   
+            
+            
+            removeSelectedDialogTable.appendChild(removeSelectedDialogTableRow);
+            
+
+        }
+
+    });
+
+}
+
+function clearDialogTable(dialog) {
+    
+    dialogTableRows = dialog.querySelectorAll("table tbody tr");
+    
+    console.log(dialogTableRows);
+
+    dialogTableRows.forEach(row => {
+        row.remove();
+    });
+
+}
+
 addEventListener("load", (event) => {
     
     const request = {};
@@ -323,7 +362,7 @@ addEventListener("load", (event) => {
 
         });
 
-        let tableBody = document.querySelector("tbody");
+        let tableBody = document.getElementById("inventorytbody");
         
 
         populateInventoryTable(tableBody, inventoryList, checkboxController);
@@ -368,11 +407,27 @@ addEventListener("load", (event) => {
 
         tableManipulator.iterateOverRows();
      
+     // Configure the removeSelectedDialog button.
+
+        const showRemoveSelectedDialogBtn = document.getElementById("showRemoveSelectedDialogBtn");
+        const removeSelectedDialog = document.getElementById("removeSelectedDialog");
+
+        // "Show the dialog" button opens the <dialog> modally.
+        showRemoveSelectedDialogBtn.addEventListener("click", (e) => {
+            populateRemoveSelectedDialog(tableRows, removeSelectedDialog);
+            removeSelectedDialog.showModal();
+        });    
+    
+        // Configure the closeRemoveSelectedDialogBtn
+        const closeRemoveSelectedDialogBtn = document.getElementById("closeRemoveSelectedDialogBtn");
+
+        closeRemoveSelectedDialogBtn.addEventListener("click", (e) => { 
+            clearDialogTable(removeSelectedDialog); 
+            removeSelectedDialog.close();
+        });
     
     });
 
-
-  
 });
     
 /*
