@@ -379,6 +379,8 @@ function removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows) {
         if (selectedItemIdList.includes(row.querySelector("input").value))
             row.remove();
     });
+    
+    return tableRows;
 
 }
 
@@ -397,7 +399,7 @@ addEventListener("load", (event) => {
         const masterCheckbox = document.querySelector("#masterSelectBox");
 
         const checkBoxNo = inventoryList.length;
-        
+
         let checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
         
         masterCheckbox.addEventListener("change", (event) => {
@@ -484,25 +486,36 @@ addEventListener("load", (event) => {
             
             selectedItemIdList = getSelectedIds();
             
-            deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList);
-            
-            removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows)
-            
-            // Remove the selected items from the tableRows and inventoryList objects.
-            tableRows = tableBody.querySelectorAll("tr");
-            inventoryList.forEach(item => {
-                if (selectedItemIdList.includes(item['id'])) {
-                    const itemIndex = inventoryList.indexOf(item);
-                    inventoryList.splice(itemIndex, 1);
-                }
-            
-            removeSelectedDialog.close();
+            deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
 
+                // Remove the selected items from the tableRows and inventoryList objects.
+                tableRows = removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows);
+                                
+                inventoryList.forEach(item => {
+
+                    if (selectedItemIdList.includes(`${item['id']}`)) {
+                        console.log(item['id']);
+                        
+                        
+                        // Debug item not being removed from inventoryList!!!!!!
+                        const itemIndex = inventoryList.indexOf(item);
+                        inventoryList.splice(itemIndex, 1);
+                    }
+
+                removeSelectedDialog.close();
+
+                });
+
+                // Update the checkBoxNo on the checkboxController object.
+                checkboxController.checkBoxNo = inventoryList.length;
+                checkboxController.checkedCheckboxCounter = 0;
+
+                // Restore the masterCheckBox value.
+                masterCheckbox.indeterminate = false;
+            
             });
+            
 
-            //const checkBoxNo = inventoryList.length;
-        
-            //checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
         });
 
 
