@@ -362,7 +362,7 @@ async function deleteDataRequest(route, data) {
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify(data)
+            body: JSON.stringify(data),
         });
 
         const result = await response.json();
@@ -373,6 +373,27 @@ async function deleteDataRequest(route, data) {
 
         }
 }  
+
+async function addItemRequest(route, data) {
+
+    try {
+        const response = await fetch(route, {           
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data),
+        });
+
+        const result = await response.json();
+        console.log("Item addition successful:", result);
+
+        } catch (error) {
+            console.error("Error:", error);
+        }
+
+}
+
 
 function removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows) {
     tableRows.forEach(row => {
@@ -414,6 +435,7 @@ class FormInputElement {
     }
 
 }
+
 addEventListener("load", (event) => {
     
     const request = {};
@@ -559,6 +581,7 @@ addEventListener("load", (event) => {
 
         let addItemForm = document.createElement("form");
         addItemForm.setAttribute("method", "POST");
+        addItemForm.setAttribute("id", "addItemForm");
 
         const itemName = new FormInputElement("itemName", "Name:", {"type": "text", "name":"itemName", "id":"itemName", "placeholder":"e.g. Butter", "required":"true"});
         addItemForm.appendChild(itemName.makeInput());
@@ -594,14 +617,29 @@ addEventListener("load", (event) => {
 
         const addItemDialogFormControlDiv = document.createElement("div");
 
+        addItemDialogSubmitBtn = document.createElement("button");
+        addItemDialogSubmitBtn.setAttribute("type", "submit")       
+        addItemDialogSubmitBtn.innerHTML = "Submit"; 
+        addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
+        
+        
         addItemDialogResetBtn = document.createElement("button");
         addItemDialogResetBtn.setAttribute("type", "reset");
         addItemDialogResetBtn.innerHTML = "Reset";
         addItemDialogFormControlDiv.appendChild(addItemDialogResetBtn)
 
-        addItemDialogSubmitBtn = document.createElement("button");
-        addItemDialogSubmitBtn.innerHTML = "Submit";
-        addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
+        addItemForm.addEventListener('submit', event => {
+            
+            event.preventDefault();
+
+            const addItemFormData = new FormData(addItemForm);
+            const  addItemJsObject = Object.fromEntries(addItemFormData);
+            addItemRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject).then(response => {
+
+            });
+
+        }); 
+
 
         addItemForm.appendChild(addItemDialogFormControlDiv);
         
@@ -617,7 +655,6 @@ addEventListener("load", (event) => {
         });
 
         addItemDialog.showModal();
-
 
     });
 
