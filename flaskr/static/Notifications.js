@@ -280,7 +280,7 @@ class CheckboxController {
         };
     }
 
-    toggeAllCheckboxes(checkedValue) {
+    toggleAllCheckboxes(checkedValue) {
         // Toggle all inventory item checkboxes based on whether the masterCheckbox is checked or unchecked.
         this.itemCheckboxeArray.forEach( itemCheckbox => {
             itemCheckbox.checked = checkedValue;
