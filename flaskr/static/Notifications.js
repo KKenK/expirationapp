@@ -383,7 +383,37 @@ function removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows) {
     return tableRows;
 
 }
+class FormInputElement {
+    inputName;
+    labelInnerHTML;
+    inputAttributeDict;
 
+    constructor(inputName, labelInnerHTML, inputAttributeDict) {
+        this.inputName = inputName;
+        this.labelInnerHTML = labelInnerHTML;
+        this.inputAttributeDict = inputAttributeDict;
+    }
+    
+    makeInput() {
+        const inputDiv = document.createElement("div");
+        
+        let itemInputLabel = document.createElement("label");
+        itemInputLabel.setAttribute("for", this.inputName);
+        itemInputLabel.innerHTML = this.labelInnerHTML;    
+        inputDiv.appendChild(itemInputLabel);   
+
+        const inputElement = document.createElement("input");
+
+        Object.keys(this.inputAttributeDict).forEach(key => {
+            inputElement.setAttribute(key, this.inputAttributeDict[key])
+        });
+
+        inputDiv.appendChild(inputElement);
+
+        return inputDiv;
+    }
+
+}
 addEventListener("load", (event) => {
     
     const request = {};
@@ -517,6 +547,76 @@ addEventListener("load", (event) => {
             
 
         });
+
+
+    });
+    
+    const addItemBtn = document.getElementById("addItemBtn");
+
+    addItemBtn.addEventListener("click", (e) => {
+        const addItemDialog = document.createElement("dialog");
+        addItemDialog.setAttribute("id", "addNewItemDialog");
+
+        let addItemForm = document.createElement("form");
+        addItemForm.setAttribute("method", "POST");
+
+        const itemName = new FormInputElement("itemName", "Name:", {"type": "text", "name":"itemName", "id":"itemName", "placeholder":"e.g. Butter", "required":"true"});
+        addItemForm.appendChild(itemName.makeInput());
+
+        const itemBrand = new FormInputElement("itemBrand", "Brand:", {"type": "text", "name":"itemBrand", "id":"itemBrand", "placeholder":"e.g. Tesco", "required":"true"});
+        addItemForm.appendChild(itemBrand.makeInput());
+        
+        const quantity = new FormInputElement("quantity", "Quantity:", {"type": "number", "name":"quantity", "id":"quantity", "placeholder":"Enter numerical value", "min":"1","required":"true"});
+        addItemForm.appendChild(quantity.makeInput());
+
+        const unitsDivElement = document.createElement("div");
+        const unitSelectLabel = document.createElement("label");
+        unitSelectLabel.setAttribute("for", "units");
+        unitSelectLabel.innerHTML = "Units:";
+        unitsDivElement.appendChild(unitSelectLabel)
+        const unitSelectElement = document.createElement("select");
+        unitSelectElement.setAttribute("name", "units");
+        unitSelectElement.setAttribute("id", "units");
+        gramOptionElement = document.createElement("option");
+        gramOptionElement.setAttribute("value", "grams");
+        gramOptionElement.innerHTML = "grams";
+        unitSelectElement.appendChild(gramOptionElement);
+
+        millilitresOptionElement = document.createElement("option");
+        millilitresOptionElement.setAttribute("value", "millilitress");
+        millilitresOptionElement.innerHTML = "millilitres";
+        unitSelectElement.appendChild(millilitresOptionElement);
+        unitsDivElement.appendChild(unitSelectElement);
+        addItemForm.appendChild(unitsDivElement);
+
+        const expirationDate = new FormInputElement("expirationDate", "Expiration Date", {"type": "date", "name":"expirationDate", "id":"expirationDate", "required":"true"});
+        addItemForm.appendChild(expirationDate.makeInput());
+
+        const addItemDialogFormControlDiv = document.createElement("div");
+
+        addItemDialogResetBtn = document.createElement("button");
+        addItemDialogResetBtn.setAttribute("type", "reset");
+        addItemDialogResetBtn.innerHTML = "Reset";
+        addItemDialogFormControlDiv.appendChild(addItemDialogResetBtn)
+
+        addItemDialogSubmitBtn = document.createElement("button");
+        addItemDialogSubmitBtn.innerHTML = "Submit";
+        addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
+
+        addItemForm.appendChild(addItemDialogFormControlDiv);
+        
+
+        addItemDialog.appendChild(addItemForm);
+        
+        document.querySelector("main").prepend(addItemDialog);
+
+        addItemDialog.addEventListener("close", (e) => {
+       
+            addItemDialog.remove();
+    
+        });
+
+        addItemDialog.showModal();
 
 
     });
