@@ -17,6 +17,8 @@ from flask import (
     Blueprint, render_template, request
     )
 
+import json
+
 def initialise_itemGetter():
 
     daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
@@ -29,7 +31,7 @@ def initialise_itemGetter():
 # Create the removeItems blueprint
 bp = Blueprint('blueprintRemoveSelectedItems', __name__, url_prefix='/removeSelected')
 
-@bp.route("/", methods=["POST"])
+@bp.route("/", methods=["DELETE"])
 def removeSelectedItemsPage():
     
     itemGetter = initialise_itemGetter()
@@ -51,6 +53,19 @@ def selectedItemsRemovedSuccessPage():
     inventoryModifier.removeMultipleItems(selectedItemIds)
 
     return render_template("removeItemSuccessful.html")
+
+@bp.route("/json", methods=["DELETE"])
+def removeSelectedItemsJSON():
+    
+    selectedItemIdList = [(itemId,) for itemId in request.get_json()]
+
+    print(selectedItemIdList)
+
+    inventoryModifier  = inventory_modifier.InventoryModifier(db.DatabaseConnector)
+    
+    inventoryModifier.removeMultipleItems(selectedItemIdList)
+
+    return json.JSONEncoder().encode("Item/items successfully removed from inventory")
 
 @bp.route("/<int:itemId>")
 def removeSingleItemPage(itemId):

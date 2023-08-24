@@ -280,7 +280,7 @@ class CheckboxController {
         };
     }
 
-    toggleAllCheckboxes(checkedValue) {
+    toggeAllCheckboxes(checkedValue) {
         // Toggle all inventory item checkboxes based on whether the masterCheckbox is checked or unchecked.
         this.itemCheckboxeArray.forEach( itemCheckbox => {
             itemCheckbox.checked = checkedValue;
@@ -301,7 +301,7 @@ async function requestInventoryList() {
 
 function populateRemoveSelectedDialog(tableRows, removeSelectedDialog) {
     
-    let selectedRows = [];
+    let selectedRowIds = [];
 
     let removeSelectedDialogTable =  removeSelectedDialog.querySelector("tbody");
 
@@ -314,7 +314,13 @@ function populateRemoveSelectedDialog(tableRows, removeSelectedDialog) {
             removeSelectedDialogTableRow.querySelector("td:nth-of-type(8)").remove();
             removeSelectedDialogTableRow.querySelector("td:nth-of-type(7)").remove();
             removeSelectedDialogTableRow.querySelector("td:nth-of-type(3)").remove();
-            removeSelectedDialogTableRow.querySelector("td:nth-of-type(1)").remove();   
+            
+            // Add the item's id to the list of selectedRowIds to be sent via fetch.
+            const rowInputTd = removeSelectedDialogTableRow.querySelector("td:nth-of-type(1)");
+            
+            selectedRowIds.push(rowInputTd.querySelector("input").value);
+
+            rowInputTd.remove();
             
             
             removeSelectedDialogTable.appendChild(removeSelectedDialogTableRow);
@@ -329,8 +335,6 @@ function populateRemoveSelectedDialog(tableRows, removeSelectedDialog) {
 function clearDialogTable(dialog) {
     
     dialogTableRows = dialog.querySelectorAll("table tbody tr");
-    
-    console.log(dialogTableRows);
 
     dialogTableRows.forEach(row => {
         row.remove();
@@ -338,10 +342,50 @@ function clearDialogTable(dialog) {
 
 }
 
+function getSelectedIds() {
+    let selectedItemIdList = [];
+    const inventoryInputs = document.querySelectorAll("#inventorytbody tr td input")
+    
+    inventoryInputs.forEach(input => {
+        if (input.checked == true) {
+            selectedItemIdList.push(input.value)
+        }
+    });
+    return selectedItemIdList;
+}
+
+async function deleteDataRequest(route, data) {
+    try {
+        const response = await fetch(route, {
+               
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        console.log("Deletion successful:", result);
+    
+    } catch (error) {
+        console.error("Error:", error);
+
+        }
+}  
+
+function removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows) {
+    tableRows.forEach(row => {
+        if (selectedItemIdList.includes(row.querySelector("input").value))
+            row.remove();
+    });
+
+}
+
 addEventListener("load", (event) => {
     
     const request = {};
-    
+
     requestInventoryList().then(response => {
         Object.keys(response).forEach(key => {
             request[key] = response[key];
@@ -354,7 +398,7 @@ addEventListener("load", (event) => {
 
         const checkBoxNo = inventoryList.length;
         
-        const checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
+        let checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
         
         masterCheckbox.addEventListener("change", (event) => {
             
@@ -369,7 +413,7 @@ addEventListener("load", (event) => {
 
         var permission = Notification.permission;
 
-        const tableRows = document.querySelectorAll("tbody tr");
+        let tableRows = tableBody.querySelectorAll("tr");
         
         // Initialise the arrays for functions perform actions based upon the item expiration date.
         let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
@@ -407,25 +451,61 @@ addEventListener("load", (event) => {
 
         tableManipulator.iterateOverRows();
      
-     // Configure the removeSelectedDialog button.
+        // Configure the removeSelectedDialog buttons.
 
         const showRemoveSelectedDialogBtn = document.getElementById("showRemoveSelectedDialogBtn");
         const removeSelectedDialog = document.getElementById("removeSelectedDialog");
+        const confirmRemoveBtn = document.getElementById("confirmRemoveBtn");
+
 
         // "Show the dialog" button opens the <dialog> modally.
         showRemoveSelectedDialogBtn.addEventListener("click", (e) => {
+            
             populateRemoveSelectedDialog(tableRows, removeSelectedDialog);
+            
             removeSelectedDialog.showModal();
+        
         });    
-    
+
+        // Add functionality for when dialog box is closed via Esc.
+        removeSelectedDialog.addEventListener("close", (e) => {
+            clearDialogTable(removeSelectedDialog);
+        });
+
         // Configure the closeRemoveSelectedDialogBtn
         const closeRemoveSelectedDialogBtn = document.getElementById("closeRemoveSelectedDialogBtn");
 
         closeRemoveSelectedDialogBtn.addEventListener("click", (e) => { 
-            clearDialogTable(removeSelectedDialog); 
             removeSelectedDialog.close();
         });
-    
+
+        // Configure the removeSelected dialog "Confirm" button.
+        confirmRemoveBtn.addEventListener("click", (e) => {
+            
+            selectedItemIdList = getSelectedIds();
+            
+            deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList);
+            
+            removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows)
+            
+            // Remove the selected items from the tableRows and inventoryList objects.
+            tableRows = tableBody.querySelectorAll("tr");
+            inventoryList.forEach(item => {
+                if (selectedItemIdList.includes(item['id'])) {
+                    const itemIndex = inventoryList.indexOf(item);
+                    inventoryList.splice(itemIndex, 1);
+                }
+            
+            removeSelectedDialog.close();
+
+            });
+
+            //const checkBoxNo = inventoryList.length;
+        
+            //checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
+        });
+
+
     });
 
 });
