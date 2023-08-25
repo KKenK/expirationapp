@@ -545,9 +545,7 @@ addEventListener("load", (event) => {
                                 
                 inventoryList.forEach(item => {
 
-                    if (selectedItemIdList.includes(`${item['id']}`)) {
-                        console.log(item['id']);
-                        
+                    if (selectedItemIdList.includes(`${item['id']}`)) {                      
                         
                         // Debug item not being removed from inventoryList!!!!!!
                         const itemIndex = inventoryList.indexOf(item);
@@ -631,12 +629,18 @@ addEventListener("load", (event) => {
         addItemForm.addEventListener('submit', event => {
             
             event.preventDefault();
-
+            
+            // Collect the form data in an object.
             const addItemFormData = new FormData(addItemForm);
-            const  addItemJsObject = Object.fromEntries(addItemFormData);
-            addItemRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject).then(response => {
 
-            });
+            // Convert the FormData object to a JavaScript object which can be converted to a json object
+            const  addItemJsObject = Object.fromEntries(addItemFormData);
+
+            // Send the data to the server.
+            addItemRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject)
+
+            addItemDialog.close();
+        
 
         }); 
 
