@@ -1,5 +1,5 @@
 class ItemViaIdRetriever():
-    """Class that uses a database a database connector object to return a single item row"""
+    """Class that uses a database connector object to return a single item row"""
     def __init__(self, DatabaseConnector):
         self.DatabaseConnector = DatabaseConnector
             
@@ -27,3 +27,11 @@ class ItemViaIdRetriever():
             itemRowObjectTuple = inventoryDb.execute("SELECT * FROM inventory WHERE id IN (" + placeholders + ") ORDER BY expirationDate", itemIdList).fetchall()
             
             return itemRowObjectTuple
+        
+    def lookupLastItemAdded(self):
+        """Queries the database for the item with the largest id and returns that row."""
+        with self.DatabaseConnector() as inventoryDb:
+
+            lastItemAdded = inventoryDb.execute("SELECT * FROM inventoryTable Order BY id DESC LIMIT 1").fetchone()
+
+            return lastItemAdded
