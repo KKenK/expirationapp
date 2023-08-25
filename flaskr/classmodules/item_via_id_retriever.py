@@ -32,6 +32,6 @@ class ItemViaIdRetriever():
         """Queries the database for the item with the largest id and returns that row."""
         with self.DatabaseConnector() as inventoryDb:
 
-            lastItemAdded = inventoryDb.execute("SELECT * FROM inventoryTable Order BY id DESC LIMIT 1").fetchone()
+            lastItemAdded = inventoryDb.execute("SELECT * FROM inventory Order BY id DESC LIMIT 1").fetchone()
 
             return lastItemAdded
