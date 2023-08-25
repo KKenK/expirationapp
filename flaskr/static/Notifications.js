@@ -86,6 +86,7 @@ class tableData {
 }
 
 function populateInventoryTable(tableBodyElement, inventoryList, checkboxController) {
+    // Create the table row elements using a list of item dictionaries.
 
     inventoryList.forEach(item => {
 
@@ -394,6 +395,24 @@ async function addItemRequest(route, data) {
 
 }
 
+async function requestLastItem(route) {
+    // Request the last item added to the database.
+        try {
+            const response = await fetch(route, {           
+                method: "GET",
+            });
+    
+            const result = await response.json();
+            
+            console.log("Last item retrieved:", result);
+                
+            return result;
+    
+            } catch (error) {
+                console.error("Error:", error);
+            }
+    
+}
 
 function removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows) {
     tableRows.forEach(row => {
@@ -568,99 +587,113 @@ addEventListener("load", (event) => {
 
         });
 
-
-    });
-    
-    const addItemBtn = document.getElementById("addItemBtn");
-
-    addItemBtn.addEventListener("click", (e) => {
-        const addItemDialog = document.createElement("dialog");
-        addItemDialog.setAttribute("id", "addNewItemDialog");
-
-        let addItemForm = document.createElement("form");
-        addItemForm.setAttribute("method", "POST");
-        addItemForm.setAttribute("id", "addItemForm");
-
-        const itemName = new FormInputElement("itemName", "Name:", {"type": "text", "name":"itemName", "id":"itemName", "placeholder":"e.g. Butter", "required":"true"});
-        addItemForm.appendChild(itemName.makeInput());
-
-        const itemBrand = new FormInputElement("itemBrand", "Brand:", {"type": "text", "name":"itemBrand", "id":"itemBrand", "placeholder":"e.g. Tesco", "required":"true"});
-        addItemForm.appendChild(itemBrand.makeInput());
-        
-        const quantity = new FormInputElement("quantity", "Quantity:", {"type": "number", "name":"quantity", "id":"quantity", "placeholder":"Enter numerical value", "min":"1","required":"true"});
-        addItemForm.appendChild(quantity.makeInput());
-
-        const unitsDivElement = document.createElement("div");
-        const unitSelectLabel = document.createElement("label");
-        unitSelectLabel.setAttribute("for", "units");
-        unitSelectLabel.innerHTML = "Units:";
-        unitsDivElement.appendChild(unitSelectLabel)
-        const unitSelectElement = document.createElement("select");
-        unitSelectElement.setAttribute("name", "units");
-        unitSelectElement.setAttribute("id", "units");
-        gramOptionElement = document.createElement("option");
-        gramOptionElement.setAttribute("value", "grams");
-        gramOptionElement.innerHTML = "grams";
-        unitSelectElement.appendChild(gramOptionElement);
-
-        millilitresOptionElement = document.createElement("option");
-        millilitresOptionElement.setAttribute("value", "millilitress");
-        millilitresOptionElement.innerHTML = "millilitres";
-        unitSelectElement.appendChild(millilitresOptionElement);
-        unitsDivElement.appendChild(unitSelectElement);
-        addItemForm.appendChild(unitsDivElement);
-
-        const expirationDate = new FormInputElement("expirationDate", "Expiration Date", {"type": "date", "name":"expirationDate", "id":"expirationDate", "required":"true"});
-        addItemForm.appendChild(expirationDate.makeInput());
-
-        const addItemDialogFormControlDiv = document.createElement("div");
-
-        addItemDialogSubmitBtn = document.createElement("button");
-        addItemDialogSubmitBtn.setAttribute("type", "submit")       
-        addItemDialogSubmitBtn.innerHTML = "Submit"; 
-        addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
-        
-        
-        addItemDialogResetBtn = document.createElement("button");
-        addItemDialogResetBtn.setAttribute("type", "reset");
-        addItemDialogResetBtn.innerHTML = "Reset";
-        addItemDialogFormControlDiv.appendChild(addItemDialogResetBtn)
-
-        addItemForm.addEventListener('submit', event => {
             
-            event.preventDefault();
+        const addItemBtn = document.getElementById("addItemBtn");
+
+        addItemBtn.addEventListener("click", (e) => {
+            const addItemDialog = document.createElement("dialog");
+            addItemDialog.setAttribute("id", "addNewItemDialog");
+
+            let addItemForm = document.createElement("form");
+            addItemForm.setAttribute("method", "POST");
+            addItemForm.setAttribute("id", "addItemForm");
+
+            const itemName = new FormInputElement("itemName", "Name:", {"type": "text", "name":"itemName", "id":"itemName", "placeholder":"e.g. Butter", "required":"true"});
+            addItemForm.appendChild(itemName.makeInput());
+
+            const itemBrand = new FormInputElement("itemBrand", "Brand:", {"type": "text", "name":"itemBrand", "id":"itemBrand", "placeholder":"e.g. Tesco", "required":"true"});
+            addItemForm.appendChild(itemBrand.makeInput());
             
-            // Collect the form data in an object.
-            const addItemFormData = new FormData(addItemForm);
+            const quantity = new FormInputElement("quantity", "Quantity:", {"type": "number", "name":"quantity", "id":"quantity", "placeholder":"Enter numerical value", "min":"1","required":"true"});
+            addItemForm.appendChild(quantity.makeInput());
 
-            // Convert the FormData object to a JavaScript object which can be converted to a json object
-            const  addItemJsObject = Object.fromEntries(addItemFormData);
+            const unitsDivElement = document.createElement("div");
+            const unitSelectLabel = document.createElement("label");
+            unitSelectLabel.setAttribute("for", "units");
+            unitSelectLabel.innerHTML = "Units:";
+            unitsDivElement.appendChild(unitSelectLabel)
+            const unitSelectElement = document.createElement("select");
+            unitSelectElement.setAttribute("name", "units");
+            unitSelectElement.setAttribute("id", "units");
+            gramOptionElement = document.createElement("option");
+            gramOptionElement.setAttribute("value", "grams");
+            gramOptionElement.innerHTML = "grams";
+            unitSelectElement.appendChild(gramOptionElement);
 
-            // Send the data to the server.
-            addItemRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject)
+            millilitresOptionElement = document.createElement("option");
+            millilitresOptionElement.setAttribute("value", "millilitress");
+            millilitresOptionElement.innerHTML = "millilitres";
+            unitSelectElement.appendChild(millilitresOptionElement);
+            unitsDivElement.appendChild(unitSelectElement);
+            addItemForm.appendChild(unitsDivElement);
 
-            addItemDialog.close();
+            const expirationDate = new FormInputElement("expirationDate", "Expiration Date", {"type": "date", "name":"expirationDate", "id":"expirationDate", "required":"true"});
+            addItemForm.appendChild(expirationDate.makeInput());
+
+            const addItemDialogFormControlDiv = document.createElement("div");
+
+            addItemDialogSubmitBtn = document.createElement("button");
+            addItemDialogSubmitBtn.setAttribute("type", "submit")       
+            addItemDialogSubmitBtn.innerHTML = "Submit"; 
+            addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
+            
+            
+            addItemDialogResetBtn = document.createElement("button");
+            addItemDialogResetBtn.setAttribute("type", "reset");
+            addItemDialogResetBtn.innerHTML = "Reset";
+            addItemDialogFormControlDiv.appendChild(addItemDialogResetBtn)
+
+
+            // Add functionality to the addItemDialog form submit button.
+            addItemForm.addEventListener('submit', event => {
+                
+                event.preventDefault();
+                
+                // Collect the form data in an object.
+                const addItemFormData = new FormData(addItemForm);
+
+                // Convert the FormData object to a JavaScript object which can be converted to a json object
+                const  addItemJsObject = Object.fromEntries(addItemFormData);
+
+                // Send the data to the server.
+                addItemRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject).then(response => {
+                    
+                    // Request the last item added to the inventory table.
+                    requestLastItem('http://127.0.0.1:5000/lastItemJSON').then(result => {
+
+                        // Add the new item to the inventory page.
+                        populateInventoryTable(tableBody, [result], checkboxController);
+                        addItemDialog.close();
+                    });
+
+
+                });
+                
+
+            
+
+            }); 
+
+
+            addItemForm.appendChild(addItemDialogFormControlDiv);
+            
+
+            addItemDialog.appendChild(addItemForm);
+            
+            document.querySelector("main").prepend(addItemDialog);
+
+            addItemDialog.addEventListener("close", (e) => {
         
-
-        }); 
-
-
-        addItemForm.appendChild(addItemDialogFormControlDiv);
+                addItemDialog.remove();
         
+            });
 
-        addItemDialog.appendChild(addItemForm);
-        
-        document.querySelector("main").prepend(addItemDialog);
+            addItemDialog.showModal();
 
-        addItemDialog.addEventListener("close", (e) => {
-       
-            addItemDialog.remove();
-    
         });
 
-        addItemDialog.showModal();
-
     });
+
 
 });
     
