@@ -14,18 +14,21 @@ class TableManipulator {
 
         this.tableRows.forEach(row => {
 
-            const currentRowObject = rowObjectCreator(row)
-
-            this.rowManipulatorArray.forEach( rowManipulator =>{
-
-                rowManipulator(currentRowObject);
-
-            });            
+            this.manipulateRow(row);
 
         });
 
     }
+    manipulateRow(row) {
 
+        const currentRowObject = rowObjectCreator(row);
+
+        this.rowManipulatorArray.forEach( rowManipulator =>{
+
+            rowManipulator(currentRowObject);
+
+        });       
+    }
 }
 
 class RowObject {
@@ -693,13 +696,18 @@ addEventListener("load", (event) => {
                         tableRows = tableBody.querySelectorAll("tr");
                         inventoryList.push(result);
 
-                        // Move the new item row to the correct position within the inventory table.
+                        // Get the last item added to the inventory table i.e the new item added.
                         const lastItemAdded = tableBody.lastChild;
+
+                        // Format the new row element.
+                        tableManipulator.manipulateRow(lastItemAdded);
+
+                        // Move the new row element to the correct position within the inventory table.
                         const itemNodeNumberToPreceed = findOrderByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
                         const itemNodeToPreceed = (tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`));
 
                         tableBody.insertBefore(lastItemAdded, itemNodeToPreceed);
-
+                         
                         addItemDialog.close();
                     });
 
