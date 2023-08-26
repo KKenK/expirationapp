@@ -31,7 +31,7 @@ def initialise_itemGetter():
 # Create the removeItems blueprint
 bp = Blueprint('blueprintRemoveSelectedItems', __name__, url_prefix='/removeSelected')
 
-@bp.route("/", methods=["DELETE"])
+@bp.route("/", methods=["POST"])
 def removeSelectedItemsPage():
     
     itemGetter = initialise_itemGetter()
