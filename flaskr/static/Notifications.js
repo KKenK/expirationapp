@@ -126,7 +126,7 @@ function populateInventoryTable(tableBodyElement, inventoryList, checkboxControl
         const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
         row.appendChild(itemExpirationDate.makeElement());   
 
-        const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"expirationDate", "value": item["daysTilExpiration"]});
+        const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": item["daysTilExpiration"]});
         row.appendChild(itemDaysTilExpiration.makeElement()); 
 
         const itemEditLinkTd = document.createElement("td");
@@ -446,7 +446,7 @@ class FormInputElement {
         const inputElement = document.createElement("input");
 
         Object.keys(this.inputAttributeDict).forEach(key => {
-            inputElement.setAttribute(key, this.inputAttributeDict[key])
+            inputElement.setAttribute(key, this.inputAttributeDict[key]);
         });
 
         inputDiv.appendChild(inputElement);
@@ -454,6 +454,32 @@ class FormInputElement {
         return inputDiv;
     }
 
+}
+
+function findOrderByTargetColumn(tableRows, targetColumn, lastItemAdded) {
+    // Function that loops through table rows and determines where the row in question should be placed based on the column in question.
+    let itemNumber = 2;
+
+    // Obtain the daysTilExpiration element value of the last item added.
+    const lastItemAddedColumnValue =  lastItemAdded.querySelector(`td[name=${targetColumn}]`).getAttribute("value");
+    
+    console.log("Last item added daysTilExpiration: ", lastItemAddedColumnValue);
+
+    for (let i = 0; i < tableRows.length; i++) {
+
+        const currentColumnValue = tableRows[i].querySelector(`td[name=${targetColumn}]`).getAttribute("value");
+
+        if (currentColumnValue > lastItemAddedColumnValue) {
+            
+            break;
+
+        }
+        
+        itemNumber++;
+         
+    }
+
+    return itemNumber;
 }
 
 addEventListener("load", (event) => {
@@ -666,9 +692,16 @@ addEventListener("load", (event) => {
                         populateInventoryTable(tableBody, [result], checkboxController);
                         
                         // Update the tableBody and inventoryList.
-                        tableBody = document.getElementById("inventorytbody")
+                        tableBody = document.getElementById("inventorytbody");
                         tableRows = tableBody.querySelectorAll("tr");
                         inventoryList.push(result);
+
+                        const lastItemAdded = tableBody.lastChild;
+
+                        const itemNodeNumberToPreceed = findOrderByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
+                        const itemNodeToPreceed = (tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`));
+                        console.log(itemNodeToPreceed);
+                        tableBody.insertBefore(lastItemAdded, itemNodeToPreceed);
 
                         addItemDialog.close();
                     });
