@@ -463,8 +463,6 @@ function findOrderByTargetColumn(tableRows, targetColumn, lastItemAdded) {
     // Obtain the daysTilExpiration element value of the last item added.
     const lastItemAddedColumnValue =  lastItemAdded.querySelector(`td[name=${targetColumn}]`).getAttribute("value");
     
-    console.log("Last item added daysTilExpiration: ", lastItemAddedColumnValue);
-
     for (let i = 0; i < tableRows.length; i++) {
 
         const currentColumnValue = tableRows[i].querySelector(`td[name=${targetColumn}]`).getAttribute("value");
@@ -614,7 +612,6 @@ addEventListener("load", (event) => {
 
         });
 
-            
         const addItemBtn = document.getElementById("addItemBtn");
 
         addItemBtn.addEventListener("click", (e) => {
@@ -696,11 +693,11 @@ addEventListener("load", (event) => {
                         tableRows = tableBody.querySelectorAll("tr");
                         inventoryList.push(result);
 
+                        // Move the new item row to the correct position within the inventory table.
                         const lastItemAdded = tableBody.lastChild;
-
                         const itemNodeNumberToPreceed = findOrderByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
                         const itemNodeToPreceed = (tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`));
-                        console.log(itemNodeToPreceed);
+
                         tableBody.insertBefore(lastItemAdded, itemNodeToPreceed);
 
                         addItemDialog.close();
