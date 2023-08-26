@@ -99,6 +99,7 @@ function populateInventoryTable(tableBodyElement, inventoryList, checkboxControl
         
         const itemCheckboxElement = itemCheckbox.makeElement();
         
+        checkboxController.checkBoxNo++;
         checkboxController.itemCheckboxeArray.push(itemCheckboxElement)
     
         // Add event listener to checkbox element to trigger masterSelectBox's indeterminate state
@@ -237,9 +238,9 @@ class CheckboxController {
     itemCheckboxeArray;
     checkBoxNo;
 
-    constructor(masterCheckbox, checkBoxNo) {
+    constructor(masterCheckbox) {
         this.masterCheckbox = masterCheckbox;
-        this.checkBoxNo = checkBoxNo;
+        this.checkBoxNo = 0;
         this.itemCheckboxeArray = [];
         this.checkedCheckboxCounter = 0;
 
@@ -471,7 +472,7 @@ addEventListener("load", (event) => {
 
         const checkBoxNo = inventoryList.length;
 
-        let checkboxController = new CheckboxController(masterCheckbox, checkBoxNo);
+        let checkboxController = new CheckboxController(masterCheckbox);
         
         masterCheckbox.addEventListener("change", (event) => {
             
@@ -663,6 +664,12 @@ addEventListener("load", (event) => {
 
                         // Add the new item to the inventory page.
                         populateInventoryTable(tableBody, [result], checkboxController);
+                        
+                        // Update the tableBody and inventoryList.
+                        tableBody = document.getElementById("inventorytbody")
+                        tableRows = tableBody.querySelectorAll("tr");
+                        inventoryList.push(result);
+
                         addItemDialog.close();
                     });
 
