@@ -88,6 +88,98 @@ class tableData {
     }
 }
 
+
+class ItemFormDialog {
+    addItemDialogElement;
+    addItemForm;
+    nameInput;
+    brandInput;
+    quantityInput;
+    unitSelect;
+    expirationDate;
+    addItemDialogSubmitBtn;
+
+    constructor(addItemDialogElement, addItemForm, nameInput, brandInput, quantityInput, unitSelect, expirationDate, addItemDialogSubmitBtn) {
+        this.addItemDialogElement = addItemDialogElement;
+        this.addItemForm = addItemForm;
+        this.nameInput = nameInput;
+        this.brandInput = brandInput;
+        this.quantityInput = quantityInput;
+        this.unitSelect = unitSelect;
+        this.expirationDate = expirationDate;  
+        this.addItemDialogSubmitBtn = addItemDialogSubmitBtn;     
+    }
+
+    populateFormData(itemDict) {
+        
+    }
+}
+
+function itemFormDialogFactory() {
+
+    const addItemDialogElement = document.createElement("dialog");
+    addItemDialogElement.setAttribute("id", "addNewItemDialog");
+
+    let addItemForm = document.createElement("form");
+    addItemForm.setAttribute("method", "POST");
+    addItemForm.setAttribute("id", "addItemForm");
+
+    const itemName = new FormInputElement("itemName", "Name:", {"type": "text", "name":"itemName", "id":"itemName", "placeholder":"e.g. Butter", "required":"true"});
+    addItemForm.appendChild(itemName.makeInput());
+
+    const itemBrand = new FormInputElement("itemBrand", "Brand:", {"type": "text", "name":"itemBrand", "id":"itemBrand", "placeholder":"e.g. Tesco", "required":"true"});
+    addItemForm.appendChild(itemBrand.makeInput());
+    
+    const quantity = new FormInputElement("quantity", "Quantity:", {"type": "number", "name":"quantity", "id":"quantity", "placeholder":"Enter numerical value", "min":"1","required":"true"});
+    addItemForm.appendChild(quantity.makeInput());
+
+    const unitsDivElement = document.createElement("div");
+    const unitSelectLabel = document.createElement("label");
+    unitSelectLabel.setAttribute("for", "units");
+    unitSelectLabel.innerHTML = "Units:";
+    unitsDivElement.appendChild(unitSelectLabel)
+    const unitSelectElement = document.createElement("select");
+    unitSelectElement.setAttribute("name", "units");
+    unitSelectElement.setAttribute("id", "units");
+
+    gramOptionElement = document.createElement("option");
+    gramOptionElement.setAttribute("value", "grams");
+    gramOptionElement.innerHTML = "grams";
+    unitSelectElement.appendChild(gramOptionElement);
+
+    millilitresOptionElement = document.createElement("option");
+    millilitresOptionElement.setAttribute("value", "millilitress");
+    millilitresOptionElement.innerHTML = "millilitres";
+    unitSelectElement.appendChild(millilitresOptionElement);
+
+    unitsDivElement.appendChild(unitSelectElement);
+    addItemForm.appendChild(unitsDivElement);
+
+    const expirationDate = new FormInputElement("expirationDate", "Expiration Date", {"type": "date", "name":"expirationDate", "id":"expirationDate", "required":"true"});
+    addItemForm.appendChild(expirationDate.makeInput());
+
+    const addItemDialogFormControlDiv = document.createElement("div");
+
+    addItemDialogSubmitBtn = document.createElement("button");
+    addItemDialogSubmitBtn.setAttribute("type", "submit")       
+    addItemDialogSubmitBtn.innerHTML = "Submit"; 
+    addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
+    
+    
+    addItemDialogResetBtn = document.createElement("button");
+    addItemDialogResetBtn.setAttribute("type", "reset");
+    addItemDialogResetBtn.innerHTML = "Reset";
+    addItemDialogFormControlDiv.appendChild(addItemDialogResetBtn);
+
+    // Append the form to the dialog element.
+    addItemForm.appendChild(addItemDialogFormControlDiv);
+            
+    addItemDialogElement.appendChild(addItemForm);
+
+    const itemFormDialog = new ItemFormDialog(addItemDialogElement, addItemForm, itemName, itemBrand, quantity, unitSelectElement, expirationDate, addItemDialogSubmitBtn);
+
+    return itemFormDialog
+}
 function populateInventoryTable(tableBodyElement, inventoryList, checkboxController) {
     // Create the table row elements using a list of item dictionaries.
 
@@ -461,26 +553,27 @@ class FormInputElement {
 
 function findOrderByTargetColumn(tableRows, targetColumn, lastItemAdded) {
     // Function that loops through table rows and determines where the row in question should be placed based on the column in question.
-    let itemNumber = 2;
+    let itemToPreceed = 1;
 
     // Obtain the daysTilExpiration element value of the last item added.
-    const lastItemAddedColumnValue =  lastItemAdded.querySelector(`td[name=${targetColumn}]`).getAttribute("value");
-    
+    const lastItemAddedColumnValue =  Number(lastItemAdded.querySelector(`td[name=${targetColumn}]`).getAttribute("value"));
+
     for (let i = 0; i < tableRows.length; i++) {
 
-        const currentColumnValue = tableRows[i].querySelector(`td[name=${targetColumn}]`).getAttribute("value");
+        const currentColumnValue = Number(tableRows[i].querySelector(`td[name=${targetColumn}]`).getAttribute("value"));
 
         if (currentColumnValue > lastItemAddedColumnValue) {
-            
-            break;
 
-        }
+            break;
         
-        itemNumber++;
-         
+        }
+
+        itemToPreceed++;
+    
     }
 
-    return itemNumber;
+    return itemToPreceed;
+
 }
 
 addEventListener("load", (event) => {
@@ -618,66 +711,16 @@ addEventListener("load", (event) => {
         const addItemBtn = document.getElementById("addItemBtn");
 
         addItemBtn.addEventListener("click", (e) => {
-            const addItemDialog = document.createElement("dialog");
-            addItemDialog.setAttribute("id", "addNewItemDialog");
 
-            let addItemForm = document.createElement("form");
-            addItemForm.setAttribute("method", "POST");
-            addItemForm.setAttribute("id", "addItemForm");
-
-            const itemName = new FormInputElement("itemName", "Name:", {"type": "text", "name":"itemName", "id":"itemName", "placeholder":"e.g. Butter", "required":"true"});
-            addItemForm.appendChild(itemName.makeInput());
-
-            const itemBrand = new FormInputElement("itemBrand", "Brand:", {"type": "text", "name":"itemBrand", "id":"itemBrand", "placeholder":"e.g. Tesco", "required":"true"});
-            addItemForm.appendChild(itemBrand.makeInput());
-            
-            const quantity = new FormInputElement("quantity", "Quantity:", {"type": "number", "name":"quantity", "id":"quantity", "placeholder":"Enter numerical value", "min":"1","required":"true"});
-            addItemForm.appendChild(quantity.makeInput());
-
-            const unitsDivElement = document.createElement("div");
-            const unitSelectLabel = document.createElement("label");
-            unitSelectLabel.setAttribute("for", "units");
-            unitSelectLabel.innerHTML = "Units:";
-            unitsDivElement.appendChild(unitSelectLabel)
-            const unitSelectElement = document.createElement("select");
-            unitSelectElement.setAttribute("name", "units");
-            unitSelectElement.setAttribute("id", "units");
-            gramOptionElement = document.createElement("option");
-            gramOptionElement.setAttribute("value", "grams");
-            gramOptionElement.innerHTML = "grams";
-            unitSelectElement.appendChild(gramOptionElement);
-
-            millilitresOptionElement = document.createElement("option");
-            millilitresOptionElement.setAttribute("value", "millilitress");
-            millilitresOptionElement.innerHTML = "millilitres";
-            unitSelectElement.appendChild(millilitresOptionElement);
-            unitsDivElement.appendChild(unitSelectElement);
-            addItemForm.appendChild(unitsDivElement);
-
-            const expirationDate = new FormInputElement("expirationDate", "Expiration Date", {"type": "date", "name":"expirationDate", "id":"expirationDate", "required":"true"});
-            addItemForm.appendChild(expirationDate.makeInput());
-
-            const addItemDialogFormControlDiv = document.createElement("div");
-
-            addItemDialogSubmitBtn = document.createElement("button");
-            addItemDialogSubmitBtn.setAttribute("type", "submit")       
-            addItemDialogSubmitBtn.innerHTML = "Submit"; 
-            addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
-            
-            
-            addItemDialogResetBtn = document.createElement("button");
-            addItemDialogResetBtn.setAttribute("type", "reset");
-            addItemDialogResetBtn.innerHTML = "Reset";
-            addItemDialogFormControlDiv.appendChild(addItemDialogResetBtn)
-
-
+            const addItemDialog = itemFormDialogFactory();
+            console.log(addItemDialog);
             // Add functionality to the addItemDialog form submit button.
-            addItemForm.addEventListener('submit', event => {
+            addItemDialog.addItemForm.addEventListener('submit', event => {
                 
                 event.preventDefault();
                 
                 // Collect the form data in an object.
-                const addItemFormData = new FormData(addItemForm);
+                const addItemFormData = new FormData(addItemDialog.addItemForm);
 
                 // Convert the FormData object to a JavaScript object which can be converted to a json object
                 const  addItemJsObject = Object.fromEntries(addItemFormData);
@@ -704,36 +747,28 @@ addEventListener("load", (event) => {
 
                         // Move the new row element to the correct position within the inventory table.
                         const itemNodeNumberToPreceed = findOrderByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
-                        const itemNodeToPreceed = (tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`));
-
+                        const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
+                        console.log("itemNodeNumberToPreceed: ", itemNodeNumberToPreceed)
+                        console.log("itemNodeToPreceed: ", itemNodeToPreceed)
                         tableBody.insertBefore(lastItemAdded, itemNodeToPreceed);
                          
-                        addItemDialog.close();
+                        addItemDialog.addItemDialogElement.close();
                     });
 
 
-                });
-                
-
-            
+                });            
 
             }); 
-
-
-            addItemForm.appendChild(addItemDialogFormControlDiv);
             
-
-            addItemDialog.appendChild(addItemForm);
-            
-            document.querySelector("main").prepend(addItemDialog);
-
-            addItemDialog.addEventListener("close", (e) => {
+            addItemDialog.addItemDialogElement.addEventListener("close", (e) => {
         
-                addItemDialog.remove();
+                addItemDialog.addItemDialogElement.remove();
         
             });
 
-            addItemDialog.showModal();
+            document.querySelector("main").prepend(addItemDialog.addItemDialogElement);   
+            
+            addItemDialog.addItemDialogElement.showModal();
 
         });
 
