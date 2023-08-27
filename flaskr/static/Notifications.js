@@ -551,7 +551,7 @@ class FormInputElement {
 
 }
 
-function findOrderByTargetColumn(tableRows, targetColumn, lastItemAdded) {
+function findProceedingRowByTargetColumn(tableRows, targetColumn, lastItemAdded) {
     // Function that loops through table rows and determines where the row in question should be placed based on the column in question.
     let itemToPreceed = 1;
 
@@ -746,7 +746,7 @@ addEventListener("load", (event) => {
                         tableManipulator.manipulateRow(lastItemAdded);
 
                         // Move the new row element to the correct position within the inventory table.
-                        const itemNodeNumberToPreceed = findOrderByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
+                        const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
                         const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
                         console.log("itemNodeNumberToPreceed: ", itemNodeNumberToPreceed)
                         console.log("itemNodeToPreceed: ", itemNodeToPreceed)
