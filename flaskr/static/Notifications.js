@@ -67,24 +67,24 @@ class tableData {
     elementTag;
     elementdataName;
     itemAttributeDict;
+    tableDataElement;
 
     constructor(elementTag, elementdataName, itemAttributeDict) {
         this.elementTag = elementTag;
         this.elementdataName = elementdataName;
         this.itemAttributeDict = itemAttributeDict;
+        this.tableDataElement = document.createElement(this.elementTag);
     }
     
     makeElement() {
-    // Creates an HTML element to represent the tableData object.     
-        const tableDataElement = document.createElement(this.elementTag);
-        
+    // Configure the HTML element to represent the tableData object.            
         Object.keys(this.itemAttributeDict).forEach(key => {
-            tableDataElement.setAttribute(key, this.itemAttributeDict[key])
+            this.tableDataElement.setAttribute(key, this.itemAttributeDict[key])
         });
         
-        tableDataElement.innerHTML = this.elementdataName;
+        this.tableDataElement.innerHTML = this.elementdataName;
 
-        return tableDataElement;
+        return this.tableDataElement;
     }
 }
 
@@ -99,23 +99,28 @@ class ItemFormDialog {
     expirationDate;
     addItemDialogSubmitBtn;
 
-    constructor(addItemDialogElement, addItemForm, nameInput, brandInput, quantityInput, unitSelect, expirationDate, addItemDialogSubmitBtn) {
+    constructor(addItemDialogElement, addItemForm, addItemDialogSubmitBtn) {
         this.addItemDialogElement = addItemDialogElement;
         this.addItemForm = addItemForm;
-        this.nameInput = nameInput;
-        this.brandInput = brandInput;
-        this.quantityInput = quantityInput;
-        this.unitSelect = unitSelect;
-        this.expirationDate = expirationDate;  
+        this.nameInput = addItemForm.querySelector("input[name=itemName]");
+        this.brandInput = addItemForm.querySelector("input[name=itemBrand]");
+        this.quantityInput = addItemForm.querySelector("input[name=quantity]");
+        this.unitSelect = addItemForm.querySelector("select[name=units]");
+        this.expirationDate = addItemForm.querySelector("input[name=expirationDate]");  
         this.addItemDialogSubmitBtn = addItemDialogSubmitBtn;     
     }
 
-    populateFormData(itemDict) {
-        
+    populateFormData(item) {
+        console.log(item);
+        this.nameInput.setAttribute("value", item["itemName"]);
+        this.brandInput.setAttribute("value", item["itemBrand"]);
+        this.quantityInput.setAttribute("value", item["quantity"]);
+        this.unitSelect.setAttribute("value", item["units"]);
+        this.expirationDate.setAttribute("value", item["expirationDate"]);
     }
 }
 
-function itemFormDialogFactory() {
+function itemFormDialogFactory(submitBtnInnerHtml) {
 
     const addItemDialogElement = document.createElement("dialog");
     addItemDialogElement.setAttribute("id", "addNewItemDialog");
@@ -162,7 +167,7 @@ function itemFormDialogFactory() {
 
     addItemDialogSubmitBtn = document.createElement("button");
     addItemDialogSubmitBtn.setAttribute("type", "submit")       
-    addItemDialogSubmitBtn.innerHTML = "Submit"; 
+    addItemDialogSubmitBtn.innerHTML = submitBtnInnerHtml; 
     addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
     
     
@@ -224,10 +229,11 @@ function populateInventoryTable(tableBodyElement, inventoryList, checkboxControl
         const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": item["daysTilExpiration"]});
         row.appendChild(itemDaysTilExpiration.makeElement()); 
 
-        const itemEditLinkTd = document.createElement("td");
-        const itemEditLink = new tableData("a", "edit", {"href": `/editItem/${item["id"]}`});
-        itemEditLinkTd.appendChild(itemEditLink.makeElement());
-        row.appendChild(itemEditLinkTd);
+        const itemEditBtnTd = document.createElement("td");
+        const itemEditBtn = new tableData("button", "edit", {"value": `${item["id"]}`});
+        itemEditBtnTd.appendChild(itemEditBtn.makeElement());
+              
+        row.appendChild(itemEditBtnTd);
 
         const itemDeleteLinkTd = document.createElement("td");
         const itemDeleteLink = new tableData("a", "delete", {"href": `/removeSelected/${item["id"]}`});
@@ -235,7 +241,62 @@ function populateInventoryTable(tableBodyElement, inventoryList, checkboxControl
         row.appendChild(itemDeleteLinkTd);
     
         tableBodyElement.appendChild(row);
+    
+        itemEditBtnTd.querySelector("button").addEventListener("click", (event) => {
+            
+            // Create the edit item Dialog
+            const editItemDialog = itemFormDialogFactory("Update Item");
+            document.querySelector("main").prepend(editItemDialog.addItemDialogElement);
+            
+            // Fill the edit item dialog form with the items data.
+            editItemDialog.populateFormData(item);
+            editItemDialog.addItemDialogElement.showModal();
+            
+            editItemDialog.addItemForm.addEventListener("submit", (event) => {
+                
+                event.preventDefault();
 
+                // Collect the form data in an object.
+                const editItemFormObject = new FormData(editItemDialog.addItemForm);
+
+                // Convert the FormData object to a JavaScript object which can be converted to a json object
+                const editItemJsObject = Object.fromEntries(editItemFormObject);
+
+
+                // Post the data to the editItemJson route.
+                itemPostRequest("http://127.0.0.1:5000/editItem/json", editItemJsObject, "Item edit successful: ").then(response => {
+                    
+                    // Replace the innerHtml of the current row with the new data. 
+                    itemName.tableDataElement.innerHTML = editItemJsObject["itemName"];
+                    itemBrand.tableDataElement.innerHTML = editItemJsObject["itemBrand"];
+                    itemQuantity.tableDataElement.innerHTML = editItemJsObject["quantity"];
+                    itemExpirationDate.tableDataElement.innerHTML = editItemJsObject["expirationDate"];
+                    
+                    // Calculate the new days tilExpiration.
+                    const expirationDateObject = Date.parse(editItemJsObject["expirationDate"]);
+                    const currentDate = new Date(Date.now());
+                    
+                    const daysTilExpirationNo = Math.floor((expirationDateObject - currentDate) / 86400000);
+                    
+                    itemDaysTilExpiration.tableDataElement.innerHTML = daysTilExpirationNo;
+                    itemDaysTilExpiration.tableDataElement.setAttribute("value", daysTilExpirationNo);
+
+                    // Move the new row element to the correct position within the inventory table.
+                    const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableBodyElement.querySelectorAll("tr"), "daysTilExpiration", row);
+                    const itemNodeToPreceed = tableBodyElement.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
+
+                    tableBodyElement.insertBefore(row, itemNodeToPreceed);
+                });
+
+
+                
+
+            });
+
+            editItemDialog.addItemDialogElement.addEventListener("close", (event) => {
+                editItemDialog.addItemDialogElement.remove()
+            });
+        });
     });
     
 }
@@ -471,7 +532,7 @@ async function deleteDataRequest(route, data) {
         }
 }  
 
-async function addItemRequest(route, data) {
+async function itemPostRequest(route, data, consoleMsg) {
 
     try {
         const response = await fetch(route, {           
@@ -483,7 +544,7 @@ async function addItemRequest(route, data) {
         });
 
         const result = await response.json();
-        console.log("Item addition successful:", result);
+        console.log(consoleMsg, result);
 
         } catch (error) {
             console.error("Error:", error);
@@ -712,8 +773,8 @@ addEventListener("load", (event) => {
 
         addItemBtn.addEventListener("click", (e) => {
 
-            const addItemDialog = itemFormDialogFactory();
-            console.log(addItemDialog);
+            const addItemDialog = itemFormDialogFactory("Add Item");
+
             // Add functionality to the addItemDialog form submit button.
             addItemDialog.addItemForm.addEventListener('submit', event => {
                 
@@ -726,7 +787,7 @@ addEventListener("load", (event) => {
                 const  addItemJsObject = Object.fromEntries(addItemFormData);
 
                 // Send the data to the server.
-                addItemRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject).then(response => {
+                itemPostRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject, "Item addition successful: ").then(response => {
                     
                     // Request the last item added to the inventory table.
                     requestLastItem('http://127.0.0.1:5000/lastItemJSON').then(result => {
@@ -748,8 +809,7 @@ addEventListener("load", (event) => {
                         // Move the new row element to the correct position within the inventory table.
                         const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
                         const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
-                        console.log("itemNodeNumberToPreceed: ", itemNodeNumberToPreceed)
-                        console.log("itemNodeToPreceed: ", itemNodeToPreceed)
+
                         tableBody.insertBefore(lastItemAdded, itemNodeToPreceed);
                          
                         addItemDialog.addItemDialogElement.close();
