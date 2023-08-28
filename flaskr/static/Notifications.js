@@ -195,61 +195,66 @@ function populateInventoryTable(tableBodyElement, inventoryList, checkboxControl
     // Create the table row elements using a list of item dictionaries.
 
     inventoryList.forEach(item => {
+        
+        const rowItemElement = createRowTableElement(item, checkboxController)
+        
+        tableBodyElement.appendChild(rowItemElement);
+    });
+}
 
-        let row = document.createElement("tr");
-        
-        const itemCheckboxTd = document.createElement("td");
-        const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]}); 
-        const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
-        
-        
-        const itemCheckboxElement = itemCheckbox.makeElement();
-        
-        checkboxController.checkBoxNo++;
-        checkboxController.itemCheckboxeArray.push(itemCheckboxElement)
+function  createRowTableElement(item, checkboxController) {
+    // Take in item dictionary and construct a row element.
+    let row = document.createElement("tr");
     
-        // Add event listener to checkbox element to trigger masterSelectBox's indeterminate state
-        itemCheckboxElement.addEventListener("change", (event) =>{
-
-            checkboxController.updateMasterCheckboxState(itemCheckboxElement.checked);
-        });
-        
-        itemCheckboxTd.appendChild(itemCheckboxElement);
-        itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
-
-        row.appendChild(itemCheckboxTd);
+    const itemCheckboxTd = document.createElement("td");
+    const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]}); 
+    const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
     
     
-        const itemName = new tableData("td", item["itemName"], {"name":"itemName"});
-        row.appendChild(itemName.makeElement());
-
-        const itemBrand = new tableData("td", item["itemBrand"], {"name":"itemBrand"});
-        row.appendChild(itemBrand.makeElement());    
-        
-        const itemQuantity = new tableData("td", item["quantity"], {"name":"quantity"});
-        row.appendChild(itemQuantity.makeElement());    
-
-        const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
-        row.appendChild(itemExpirationDate.makeElement());   
-
-        const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": item["daysTilExpiration"]});
-        row.appendChild(itemDaysTilExpiration.makeElement()); 
-
-        const itemEditBtnTd = document.createElement("td");
-        const itemEditBtn = new tableData("button", "edit", {"name":"editBtn", "value": `${item["id"]}`});
-        itemEditBtnTd.appendChild(itemEditBtn.makeElement());
-              
-        row.appendChild(itemEditBtnTd);
-
-        const itemDeleteLinkTd = document.createElement("td");
-        const itemDeleteLink = new tableData("a", "delete", {"href": `/removeSelected/${item["id"]}`});
-        itemDeleteLinkTd.appendChild(itemDeleteLink.makeElement());
-        row.appendChild(itemDeleteLinkTd);
+    const itemCheckboxElement = itemCheckbox.makeElement();
     
-        tableBodyElement.appendChild(row);
-    
+    checkboxController.checkBoxNo++;
+    checkboxController.itemCheckboxeArray.push(itemCheckboxElement)
+
+    // Add event listener to checkbox element to trigger masterSelectBox's indeterminate state
+    itemCheckboxElement.addEventListener("change", (event) =>{
+
+        checkboxController.updateMasterCheckboxState(itemCheckboxElement.checked);
     });
     
+    itemCheckboxTd.appendChild(itemCheckboxElement);
+    itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
+
+    row.appendChild(itemCheckboxTd);
+
+
+    const itemName = new tableData("td", item["itemName"], {"name":"itemName"});
+    row.appendChild(itemName.makeElement());
+
+    const itemBrand = new tableData("td", item["itemBrand"], {"name":"itemBrand"});
+    row.appendChild(itemBrand.makeElement());    
+    
+    const itemQuantity = new tableData("td", item["quantity"], {"name":"quantity"});
+    row.appendChild(itemQuantity.makeElement());    
+
+    const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
+    row.appendChild(itemExpirationDate.makeElement());   
+
+    const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": item["daysTilExpiration"]});
+    row.appendChild(itemDaysTilExpiration.makeElement()); 
+
+    const itemEditBtnTd = document.createElement("td");
+    const itemEditBtn = new tableData("button", "edit", {"name":"editBtn", "value": item["id"]});
+    itemEditBtnTd.appendChild(itemEditBtn.makeElement());
+            
+    row.appendChild(itemEditBtnTd);
+
+    const itemDeleteBtnTd = document.createElement("td");
+    const itemDeleteBtn = new tableData("button", "delete", {"name":"deleteBtn", "value": item["id"]});
+    itemDeleteBtnTd.appendChild(itemDeleteBtn.makeElement());
+    row.appendChild(itemDeleteBtnTd);
+
+    return row;
 }
 
 // To be removed
@@ -416,7 +421,7 @@ async function requestInventoryList() {
     return inventoryList;
 }
 
-function populateRemoveSelectedDialog(tableRows, removeSelectedDialog) {
+function populateRemoveSelectedDialog(tableRows, removeSelectedDialog, inventoryList) {
     
     let selectedRowIds = [];
 
@@ -426,27 +431,38 @@ function populateRemoveSelectedDialog(tableRows, removeSelectedDialog) {
         
         if (row.querySelector("input").checked == true) {
             
-            const removeSelectedDialogTableRow = row.cloneNode(true);
+            const removeSelectedDialogTableRow = createRemoveDialogTrElement(row,  inventoryList);
 
-            removeSelectedDialogTableRow.querySelector("td:nth-of-type(8)").remove();
-            removeSelectedDialogTableRow.querySelector("td:nth-of-type(7)").remove();
-            removeSelectedDialogTableRow.querySelector("td:nth-of-type(3)").remove();
-            
             // Add the item's id to the list of selectedRowIds to be sent via fetch.
-            const rowInputTd = removeSelectedDialogTableRow.querySelector("td:nth-of-type(1)");
-            
-            selectedRowIds.push(rowInputTd.querySelector("input").value);
-
-            rowInputTd.remove();
-            
-            
+            selectedRowIds.push(row.querySelector("input").value);
+                       
             removeSelectedDialogTable.appendChild(removeSelectedDialogTableRow);
-            
 
         }
 
     });
 
+}
+
+function createRemoveDialogTrElement(rowElement,  inventoryList) {
+
+    const rowItemData = getCurrentItemData(rowElement, inventoryList);
+
+    let removeSelectedDialogRow = document.createElement("tr");
+    
+    const itemName = new tableData("td", rowItemData["itemName"], {"name":"itemName"});
+    removeSelectedDialogRow.appendChild(itemName.makeElement());
+    
+    const itemQuantity = new tableData("td", rowItemData["quantity"], {"name":"quantity"});
+    removeSelectedDialogRow.appendChild(itemQuantity.makeElement());    
+
+    const itemExpirationDate = new tableData("td", rowItemData["expirationDate"], {"name":"expirationDate"});
+    removeSelectedDialogRow.appendChild(itemExpirationDate.makeElement()); 
+
+    const itemDaysTilExpiration = new tableData("td", `${rowItemData["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": rowItemData["daysTilExpiration"]});
+    removeSelectedDialogRow.appendChild(itemDaysTilExpiration.makeElement()); 
+
+    return removeSelectedDialogRow;
 }
 
 function clearDialogTable(dialog) {
@@ -571,6 +587,7 @@ class FormInputElement {
 
 }
 
+
 function findProceedingRowByTargetColumn(tableRows, targetColumn, lastItemAdded) {
     // Function that loops through table rows and determines where the row in question should be placed based on the column in question.
     let itemToPreceed = 1;
@@ -594,6 +611,15 @@ function findProceedingRowByTargetColumn(tableRows, targetColumn, lastItemAdded)
 
     return itemToPreceed;
 
+}
+
+function getCurrentItemData(rowElement, inventoryList) {
+    // Take in a row and an array containing the data for that row and return that dictionary. 
+    const rowId = rowElement.querySelector("input[type = checkbox]").getAttribute("value");
+
+    const currentRowData = inventoryList.find((item) => item["id"] == rowId);
+
+    return currentRowData;
 }
 
 addEventListener("load", (event) => {
@@ -652,17 +678,20 @@ addEventListener("load", (event) => {
                 expiredActionArray.push(generateExpiredNotification);
                 expirationWarningActionArray.push(generateWarningNotification);
             }
+            
         }
-        
+
+        // Store the removeSelectedDialog buttons in varaiables.
+        const removeSelectedDialog = document.getElementById("removeSelectedDialog");
+        const removeDialogConfirmBtn = document.getElementById("confirmRemoveBtn");
+
         // Add functionality to the table row edit buttons.
         tableRows.forEach(row => {
             
             row.querySelector("td button[name = editBtn]").addEventListener("click", (event) => {
             
                 // Select the row in the inventory list.
-                const rowId = row.querySelector("input[type = checkbox]").getAttribute("value");
-                const currentRowData = inventoryList.find((item) => item["id"] == rowId);
-                
+                const currentRowData = getCurrentItemData(row, inventoryList);
 
                 // Create the edit item Dialog
                 const editItemDialog = itemFormDialogFactory("Update Item");
@@ -734,9 +763,6 @@ addEventListener("load", (event) => {
                         editItemDialog.addItemDialogElement.close();
                     });
 
-
-                    
-
                 });
 
                 editItemDialog.addItemDialogElement.addEventListener("close", (event) => {
@@ -744,7 +770,36 @@ addEventListener("load", (event) => {
                 });
         
             });
-        
+            
+            // Configure the row remove select button.
+            row.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {                    
+            
+                removeSelectedDialog.showModal();
+            
+                selectedItemIdList = getSelectedIds();
+                
+                /*deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
+    
+                    // Remove the selected items from the tableRows and inventoryList objects.
+                    tableRows = removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows);
+                                    
+                    inventoryList.forEach(item => {
+    
+                        if (selectedItemIdList.includes(`${item['id']}`)) {                      
+                            
+                            // Debug item not being removed from inventoryList!!!!!!
+                            const itemIndex = inventoryList.indexOf(item);
+                            inventoryList.splice(itemIndex, 1);
+                        }
+    
+                    removeSelectedDialog.close();
+    
+                    });
+    
+                });   */      
+            
+            });
+            
         });
 
         const expirationHandler = expirationHandlerFactory(expiredActionArray, expirationWarningActionArray);
@@ -755,17 +810,13 @@ addEventListener("load", (event) => {
 
         tableManipulator.iterateOverRows();
      
-        // Configure the removeSelectedDialog buttons.
-
-        const showRemoveSelectedDialogBtn = document.getElementById("showRemoveSelectedDialogBtn");
-        const removeSelectedDialog = document.getElementById("removeSelectedDialog");
-        const confirmRemoveBtn = document.getElementById("confirmRemoveBtn");
-
-
+        // Store the Rmo
+        const removeSelectedDialogBtn = document.getElementById("removeSelectedDialogBtn");
+        
         // "Show the dialog" button opens the <dialog> modally.
-        showRemoveSelectedDialogBtn.addEventListener("click", (e) => {
+        removeSelectedDialogBtn.addEventListener("click", (e) => {
             
-            populateRemoveSelectedDialog(tableRows, removeSelectedDialog);
+            populateRemoveSelectedDialog(tableRows, removeSelectedDialog, inventoryList);
             
             removeSelectedDialog.showModal();
         
@@ -784,7 +835,7 @@ addEventListener("load", (event) => {
         });
 
         // Configure the removeSelected dialog "Confirm" button.
-        confirmRemoveBtn.addEventListener("click", (e) => {
+        removeDialogConfirmBtn.addEventListener("click", (e) => {
             
             selectedItemIdList = getSelectedIds();
             
@@ -882,6 +933,5 @@ addEventListener("load", (event) => {
         });
 
     });
-
 
 });
