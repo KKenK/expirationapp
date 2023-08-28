@@ -709,7 +709,7 @@ addEventListener("load", (event) => {
                         const daysTilExpiration = Math.floor((expirationDateObject - currentDate) / 86400000);
                         
                         // Update the daysTilExpiration column.
-                        daysTilExpirationElement.innerHTML = daysTilExpiration;
+                        daysTilExpirationElement.innerHTML = `${daysTilExpiration} days`;
                         daysTilExpirationElement.setAttribute("value", daysTilExpiration);
 
                         editItemJsObject["daysTilExpiration"] = daysTilExpiration; 
