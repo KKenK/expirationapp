@@ -690,6 +690,8 @@ addEventListener("load", (event) => {
                     // Convert the FormData object to a JavaScript object which can be converted to a json object
                     const editItemJsObject = Object.fromEntries(editItemFormObject);
   
+                    editItemJsObject["id"] = currentRowData["id"];
+
                     // Post the data to the editItemJson route.
                     itemPostRequest("http://127.0.0.1:5000/editItem/json", editItemJsObject, "Item edit successful: ").then(response => {
                         
@@ -707,19 +709,18 @@ addEventListener("load", (event) => {
                         const daysTilExpiration = Math.floor((expirationDateObject - currentDate) / 86400000);
                         
                         // Update the daysTilExpiration column.
-                        daysTilExpirationElement.innerHTML.innerHTML = daysTilExpiration;
+                        daysTilExpirationElement.innerHTML = daysTilExpiration;
                         daysTilExpirationElement.setAttribute("value", daysTilExpiration);
 
-                        editItemJsObject["id"] = currentRowData["id"];
                         editItemJsObject["daysTilExpiration"] = daysTilExpiration; 
-                        console.log(inventoryList)
+
                         // Update the inventoryList array.
                         const currentItemIndex = inventoryList.indexOf(currentRowData);
                         if (currentItemIndex > -1) {
                             inventoryList.splice(currentItemIndex, 1);
                             inventoryList.push(editItemJsObject);
                         }
-                        console.log(inventoryList);
+
 
                         // Re-format the edited row.
                         tableManipulator.manipulateRow(row);
