@@ -322,6 +322,7 @@ function addWarningClassName(currentRowObject) {
     currentRowObject.row.className="table-warning";
 }
 
+
 function addDangerClassName(currentRowObject) {
     currentRowObject.row.className="table-danger";
 }
@@ -669,9 +670,11 @@ function addRowEditButtonFunctionality(row, inventoryList, tableBody, tableManip
             const expirationDateObject = Date.parse(editItemJsObject["expirationDate"]);
             const currentDate = new Date(Date.now());
             
+            // Set the time on the currentDate object to 00:00.
+            currentDate.setHours(0,0,0,0);
             const daysTilExpirationElement = row.querySelector(["td[name=daysTilExpiration"]);
             const daysTilExpiration = Math.floor((expirationDateObject - currentDate) / 86400000);
-            
+ 
             // Update the daysTilExpiration column.
             daysTilExpirationElement.innerHTML = `${daysTilExpiration} days`;
             daysTilExpirationElement.setAttribute("value", daysTilExpiration);
@@ -685,6 +688,8 @@ function addRowEditButtonFunctionality(row, inventoryList, tableBody, tableManip
                 inventoryList.push(editItemJsObject);
             }
 
+            // Restore the rows bootstrap class to neutral.
+            row.className = "";
 
             // Re-format the edited row.
             tableManipulator.manipulateRow(row);
@@ -703,6 +708,52 @@ function addRowEditButtonFunctionality(row, inventoryList, tableBody, tableManip
     editItemDialog.addItemDialogElement.addEventListener("close", (event) => {
         editItemDialog.addItemDialogElement.remove()
     });
+}
+
+function addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRows, checkboxController) {
+
+    const selectedItemId = row.querySelector("td input").getAttribute("value");
+
+    removeSelectedDialog.querySelector("table tbody").append(createRemoveDialogTrElement(row,  inventoryList));
+
+    // Add the confirm button for removing the single selected.
+    const removeSingleConfirmBtn = document.createElement("button");
+    removeSingleConfirmBtn.setAttribute("id", "removeSingleConfirmBtn");
+    removeSingleConfirmBtn.innerHTML = "Confirm";
+
+    // Configure the removeSingleConfirmBtn to send the request
+    removeSingleConfirmBtn.addEventListener("click", (event) => {
+        
+        deleteDataRequest("http://127.0.0.1:5000/removeSelected/singleJson", selectedItemId).then(response => {
+
+            // Remove the selected items from the tableRows and inventoryList objects.
+            tableRows = removeSelectedItemsFromInventoryTable([selectedItemId], tableRows);
+                        
+            inventoryList.forEach(item => {
+
+                if (item["id"] == selectedItemId) {                      
+                
+                    // Debug item not being removed from inventoryList!!!!!!
+                    const itemIndex = inventoryList.indexOf(item);
+                    inventoryList.splice(itemIndex, 1);
+                    
+                    tableRows = tableBody.querySelectorAll("tr");
+
+                    // Update the checkBoxNo on the checkboxController object.
+                    checkboxController.checkBoxNo = inventoryList.length;
+                    checkboxController.checkedCheckboxCounter = 0;
+                }
+            
+            });
+        
+            removeSelectedDialog.close();
+        });
+
+    }); 
+
+    document.getElementById("removeDialogControls").append(removeSingleConfirmBtn);
+
+    removeSelectedDialog.showModal(); 
 }
 
 addEventListener("load", (event) => {
@@ -740,7 +791,7 @@ addEventListener("load", (event) => {
         
         // Initialise the arrays for functions perform actions based upon the item expiration date.
         let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
-        let expirationWarningActionArray = [addWarningClassName, changeDaysTilExpirationToValue];
+        let expirationWarningActionArray = [addWarningClassName];
 
         var rowManipulatorArray = [];
 
@@ -779,48 +830,8 @@ addEventListener("load", (event) => {
             // Configure the row remove select button.
             row.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {                    
                 
-                const selectedItemId = row.querySelector("td input").getAttribute("value");
-
-                removeSelectedDialog.querySelector("table tbody").append(createRemoveDialogTrElement(row,  inventoryList));
-
-                // Add the confirm button for removing the single selected.
-                const removeSingleConfirmBtn = document.createElement("button");
-                removeSingleConfirmBtn.setAttribute("id", "removeSingleConfirmBtn");
-                removeSingleConfirmBtn.innerHTML = "Confirm";
-
-                // Configure the removeSingleConfirmBtn to send the request
-                removeSingleConfirmBtn.addEventListener("click", (event) => {
-                    
-                    deleteDataRequest("http://127.0.0.1:5000/removeSelected/singleJson", selectedItemId).then(response => {
-    
-                        // Remove the selected items from the tableRows and inventoryList objects.
-                        tableRows = removeSelectedItemsFromInventoryTable([selectedItemId], tableRows);
-                                    
-                        inventoryList.forEach(item => {
-    
-                            if (item["id"] == selectedItemId) {                      
-                            
-                                // Debug item not being removed from inventoryList!!!!!!
-                                const itemIndex = inventoryList.indexOf(item);
-                                inventoryList.splice(itemIndex, 1);
-                                
-                                tableRows = tableBody.querySelectorAll("tr");
-            
-                                // Update the checkBoxNo on the checkboxController object.
-                                checkboxController.checkBoxNo = inventoryList.length;
-                                checkboxController.checkedCheckboxCounter = 0;
-                            }
-                        
-                        });
-                    
-                        removeSelectedDialog.close();
-                    });
-
-                }); 
-
-                document.getElementById("removeDialogControls").append(removeSingleConfirmBtn);
-
-                removeSelectedDialog.showModal();           
+                addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRows, checkboxController);
+          
             });
             
         });
@@ -943,10 +954,15 @@ addEventListener("load", (event) => {
                             addRowEditButtonFunctionality(lastItemAdded, inventoryList, tableBody, tableManipulator);
                     
                         });
-                        
+
+                        lastItemAdded.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {
+            
+                            addRowDeleteButtonFunctionality(lastItemAdded, inventoryList, tableBody, tableRows, checkboxController);
+                    
+                        });                       
                         // Format the new row element.
                         tableManipulator.manipulateRow(lastItemAdded);
-
+                    
                         // Move the new row element to the correct position within the inventory table.
                         const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
                         const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
