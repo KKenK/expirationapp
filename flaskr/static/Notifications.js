@@ -191,6 +191,7 @@ function itemFormDialogFactory(submitBtnInnerHtml) {
 
     return itemFormDialog
 }
+
 function populateInventoryTable(tableBodyElement, inventoryList, checkboxController) {
     // Create the table row elements using a list of item dictionaries.
 
@@ -683,7 +684,6 @@ addEventListener("load", (event) => {
 
         // Store the removeSelectedDialog buttons in varaiables.
         const removeSelectedDialog = document.getElementById("removeSelectedDialog");
-        const removeDialogConfirmBtn = document.getElementById("confirmRemoveBtn");
 
         // Add functionality to the table row edit buttons.
         tableRows.forEach(row => {
@@ -773,10 +773,12 @@ addEventListener("load", (event) => {
             
             // Configure the row remove select button.
             row.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {                    
-            
+                
+                removeSelectedDialog.querySelector("table tbody").append(createRemoveDialogTrElement(row,  inventoryList));
+
                 removeSelectedDialog.showModal();
             
-                selectedItemIdList = getSelectedIds();
+
                 
                 /*deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
     
@@ -824,7 +826,11 @@ addEventListener("load", (event) => {
 
         // Add functionality for when dialog box is closed via Esc.
         removeSelectedDialog.addEventListener("close", (e) => {
+            
             clearDialogTable(removeSelectedDialog);
+
+            removeSelectedDialogConfirmBtn.remove();
+
         });
 
         // Configure the closeRemoveSelectedDialogBtn
@@ -833,9 +839,14 @@ addEventListener("load", (event) => {
         closeRemoveSelectedDialogBtn.addEventListener("click", (e) => { 
             removeSelectedDialog.close();
         });
+        
+        // Add the removeSelected dialog "Confirm" button.
+        const removeSelectedDialogConfirmBtn = document.createElement("button");
+        removeSelectedDialogConfirmBtn.setAttribute("id", "removeSelectedConfirmBtn");
+        removeSelectedDialogConfirmBtn.innerHTML = "Confirm";
 
         // Configure the removeSelected dialog "Confirm" button.
-        removeDialogConfirmBtn.addEventListener("click", (e) => {
+        removeSelectedDialogConfirmBtn.addEventListener("click", (e) => {
             
             selectedItemIdList = getSelectedIds();
             
@@ -868,6 +879,8 @@ addEventListener("load", (event) => {
             
 
         });
+        
+        removeSelectedDialog.querySelector("dialog div").append(removeSelectedDialogConfirmBtn);
 
         const addItemBtn = document.getElementById("addItemBtn");
 
