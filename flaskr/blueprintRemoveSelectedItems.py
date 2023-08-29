@@ -56,7 +56,7 @@ def selectedItemsRemovedSuccessPage():
 
 @bp.route("/json", methods=["DELETE"])
 def removeSelectedItemsJSON():
-    
+    print(removeSelectedItemsJSON)
     selectedItemIdList = [(itemId,) for itemId in request.get_json()]
 
     print(selectedItemIdList)
@@ -66,6 +66,20 @@ def removeSelectedItemsJSON():
     inventoryModifier.removeMultipleItems(selectedItemIdList)
 
     return json.JSONEncoder().encode("Item/items successfully removed from inventory")
+
+@bp.route("/singleJson", methods=["DELETE"])
+def removeSingleItemJSON():
+    
+    selectedItemId = request.get_json()
+
+    print(selectedItemId)
+
+    inventoryModifier  = inventory_modifier.InventoryModifier(db.DatabaseConnector)
+    
+    # Remove the item selected from the database
+    inventoryModifier.removeItem(selectedItemId)
+
+    return json.JSONEncoder().encode("Item %s successfully removed from inventory" % selectedItemId)
 
 @bp.route("/<int:itemId>")
 def removeSingleItemPage(itemId):
@@ -87,6 +101,7 @@ def itemRemovalSuccessPage():
     inventoryModifier.removeItem(request.form.get("itemId"))
     
     return render_template("removeItemSuccessful.html")
+
 
 """
 @bp.route("/<int:itemId>")
