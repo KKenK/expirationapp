@@ -774,31 +774,37 @@ addEventListener("load", (event) => {
             // Configure the row remove select button.
             row.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {                    
                 
+                const selectedItemId = row.querySelector("td input").getAttribute("value");
+
                 removeSelectedDialog.querySelector("table tbody").append(createRemoveDialogTrElement(row,  inventoryList));
 
-                removeSelectedDialog.showModal();
-            
+                    // Add the confirm button for removing the single selected.
+                    const removeSingleConfirmBtn = document.createElement("button");
+                    removeSingleConfirmBtn.setAttribute("id", "removeSingleConfirmBtn");
+    
+                    removeSingleConfirmBtn.addEventListener("click", (event) => {
+                        
+                        deleteDataRequest("http://127.0.0.1:5000/removeSelected/singleJson", selectedItemId).then(response => {
+        
+                        // Remove the selected items from the tableRows and inventoryList objects.
+                        /*tableRows = removeSelectedItemsFromInventoryTable([selectedItemId], tableRows);
+                                        
+                        inventoryList.forEach(item => {
+        
+                            if (item["id"] == selectedItemId) {                      
+                                
+                                // Debug item not being removed from inventoryList!!!!!!
+                                const itemIndex = inventoryList.indexOf(item);
+                                inventoryList.splice(itemIndex, 1);
+                            }
+                        */
+                        removeSelectedDialog.close();
+        
+                        });
 
+                removeSelectedDialog.showModal();
                 
-                /*deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
-    
-                    // Remove the selected items from the tableRows and inventoryList objects.
-                    tableRows = removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows);
-                                    
-                    inventoryList.forEach(item => {
-    
-                        if (selectedItemIdList.includes(`${item['id']}`)) {                      
-                            
-                            // Debug item not being removed from inventoryList!!!!!!
-                            const itemIndex = inventoryList.indexOf(item);
-                            inventoryList.splice(itemIndex, 1);
-                        }
-    
-                    removeSelectedDialog.close();
-    
-                    });
-    
-                });   */      
+                }); 
             
             });
             
@@ -820,7 +826,48 @@ addEventListener("load", (event) => {
             
             populateRemoveSelectedDialog(tableRows, removeSelectedDialog, inventoryList);
             
-            removeSelectedDialog.showModal();
+            // Add the removeSelected dialog "Confirm" button.
+            const removeSelectedDialogConfirmBtn = document.createElement("button");
+            removeSelectedDialogConfirmBtn.setAttribute("id", "removeSelectedConfirmBtn");
+            removeSelectedDialogConfirmBtn.innerHTML = "Confirm";
+
+            // Configure the removeSelected dialog "Confirm" button.
+            removeSelectedDialogConfirmBtn.addEventListener("click", (e) => {
+                
+                selectedItemIdList = getSelectedIds();
+                
+                deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
+
+                    // Remove the selected items from the tableRows and inventoryList objects.
+                    tableRows = removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows);
+                                    
+                    inventoryList.forEach(item => {
+
+                        if (selectedItemIdList.includes(`${item['id']}`)) {                      
+                            
+                            // Debug item not being removed from inventoryList!!!!!!
+                            const itemIndex = inventoryList.indexOf(item);
+                            inventoryList.splice(itemIndex, 1);
+                        }
+
+                    });
+
+                    // Update the checkBoxNo on the checkboxController object.
+                    checkboxController.checkBoxNo = inventoryList.length;
+                    checkboxController.checkedCheckboxCounter = 0;
+
+                    // Restore the masterCheckBox value.
+                    masterCheckbox.indeterminate = false;
+                    
+                    removeSelectedDialog.close();
+                });
+            
+            });
+
+        // Add the removeSelectedDialogConfirmBtn to the removeSelectedDialog.
+        document.getElementById("removeDialogControls").append(removeSelectedDialogConfirmBtn);   
+
+        removeSelectedDialog.showModal();
         
         });    
 
@@ -829,58 +876,17 @@ addEventListener("load", (event) => {
             
             clearDialogTable(removeSelectedDialog);
 
-            removeSelectedDialogConfirmBtn.remove();
+            document.getElementById("removeDialogControls").lastChild.remove();
 
         });
-
         // Configure the closeRemoveSelectedDialogBtn
         const closeRemoveSelectedDialogBtn = document.getElementById("closeRemoveSelectedDialogBtn");
 
         closeRemoveSelectedDialogBtn.addEventListener("click", (e) => { 
+
             removeSelectedDialog.close();
-        });
         
-        // Add the removeSelected dialog "Confirm" button.
-        const removeSelectedDialogConfirmBtn = document.createElement("button");
-        removeSelectedDialogConfirmBtn.setAttribute("id", "removeSelectedConfirmBtn");
-        removeSelectedDialogConfirmBtn.innerHTML = "Confirm";
-
-        // Configure the removeSelected dialog "Confirm" button.
-        removeSelectedDialogConfirmBtn.addEventListener("click", (e) => {
-            
-            selectedItemIdList = getSelectedIds();
-            
-            deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
-
-                // Remove the selected items from the tableRows and inventoryList objects.
-                tableRows = removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows);
-                                
-                inventoryList.forEach(item => {
-
-                    if (selectedItemIdList.includes(`${item['id']}`)) {                      
-                        
-                        // Debug item not being removed from inventoryList!!!!!!
-                        const itemIndex = inventoryList.indexOf(item);
-                        inventoryList.splice(itemIndex, 1);
-                    }
-
-                removeSelectedDialog.close();
-
-                });
-
-                // Update the checkBoxNo on the checkboxController object.
-                checkboxController.checkBoxNo = inventoryList.length;
-                checkboxController.checkedCheckboxCounter = 0;
-
-                // Restore the masterCheckBox value.
-                masterCheckbox.indeterminate = false;
-            
-            });
-            
-
-        });
-        
-        removeSelectedDialog.querySelector("dialog div").append(removeSelectedDialogConfirmBtn);
+        });   
 
         const addItemBtn = document.getElementById("addItemBtn");
 
