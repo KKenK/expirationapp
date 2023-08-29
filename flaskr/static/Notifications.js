@@ -778,34 +778,44 @@ addEventListener("load", (event) => {
 
                 removeSelectedDialog.querySelector("table tbody").append(createRemoveDialogTrElement(row,  inventoryList));
 
-                    // Add the confirm button for removing the single selected.
-                    const removeSingleConfirmBtn = document.createElement("button");
-                    removeSingleConfirmBtn.setAttribute("id", "removeSingleConfirmBtn");
+                // Add the confirm button for removing the single selected.
+                const removeSingleConfirmBtn = document.createElement("button");
+                removeSingleConfirmBtn.setAttribute("id", "removeSingleConfirmBtn");
+                removeSingleConfirmBtn.innerHTML = "Confirm";
+
+                // Configure the removeSingleConfirmBtn to send the request
+                removeSingleConfirmBtn.addEventListener("click", (event) => {
+                    
+                    deleteDataRequest("http://127.0.0.1:5000/removeSelected/singleJson", selectedItemId).then(response => {
     
-                    removeSingleConfirmBtn.addEventListener("click", (event) => {
-                        
-                        deleteDataRequest("http://127.0.0.1:5000/removeSelected/singleJson", selectedItemId).then(response => {
-        
                         // Remove the selected items from the tableRows and inventoryList objects.
-                        /*tableRows = removeSelectedItemsFromInventoryTable([selectedItemId], tableRows);
-                                        
+                        tableRows = removeSelectedItemsFromInventoryTable([selectedItemId], tableRows);
+                                    
                         inventoryList.forEach(item => {
-        
+    
                             if (item["id"] == selectedItemId) {                      
-                                
+                            
                                 // Debug item not being removed from inventoryList!!!!!!
                                 const itemIndex = inventoryList.indexOf(item);
                                 inventoryList.splice(itemIndex, 1);
-                            }
-                        */
-                        removeSelectedDialog.close();
-        
-                        });
-
-                removeSelectedDialog.showModal();
-                
-                }); 
+                                
+                                tableRows = tableBody.querySelectorAll("tr");
             
+                                // Update the checkBoxNo on the checkboxController object.
+                                checkboxController.checkBoxNo = inventoryList.length;
+                                checkboxController.checkedCheckboxCounter = 0;
+                            }
+                        
+                        });
+                    
+                        removeSelectedDialog.close();
+                    });
+
+                }); 
+
+                document.getElementById("removeDialogControls").append(removeSingleConfirmBtn);
+
+                removeSelectedDialog.showModal();           
             });
             
         });
