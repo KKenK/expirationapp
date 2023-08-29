@@ -310,14 +310,6 @@ function formatExpiredInnerHTML(currentRowObject) {
     currentRowObject.row.children[5].innerHTML = "Expired"
 }
 
-function changeDaysTilExpirationToValue(currentRowObject) {
-    const daysTilExpirationTdElement = currentRowObject.row.querySelector("td[name = daysTilExpiration]");
-
-    if (daysTilExpirationTdElement.innerHTML == "Expired") {
-        daysTilExpirationTdElement.innerHTML = `${daysTilExpirationTdElement.getAttribute("value")} days`;
-    }
-}
-
 function addWarningClassName(currentRowObject) {
     currentRowObject.row.className="table-warning";
 }
@@ -703,6 +695,7 @@ function addRowEditButtonFunctionality(row, inventoryList, tableBody, tableManip
             editItemDialog.addItemDialogElement.close();
         });
 
+
     });
 
     editItemDialog.addItemDialogElement.addEventListener("close", (event) => {
@@ -742,10 +735,11 @@ function addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRow
                     // Update the checkBoxNo on the checkboxController object.
                     checkboxController.checkBoxNo = inventoryList.length;
                     checkboxController.checkedCheckboxCounter = 0;
+    
                 }
             
             });
-        
+            
             removeSelectedDialog.close();
         });
 
@@ -952,7 +946,6 @@ addEventListener("load", (event) => {
                         lastItemAdded.querySelector("td button[name = editBtn]").addEventListener("click", (event) => {
             
                             addRowEditButtonFunctionality(lastItemAdded, inventoryList, tableBody, tableManipulator);
-                    
                         });
 
                         lastItemAdded.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {
