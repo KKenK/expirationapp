@@ -453,7 +453,7 @@ function createRemoveDialogTrElement(rowElement,  inventoryList) {
     const itemExpirationDate = new tableData("td", rowItemData["expirationDate"], {"name":"expirationDate"});
     removeSelectedDialogRow.appendChild(itemExpirationDate.makeElement()); 
 
-    const itemDaysTilExpiration = new tableData("td", `${rowItemData["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": rowItemData["daysTilExpiration"]});
+    const itemDaysTilExpiration = new tableData("td", rowElement.querySelector("td[name= daysTilExpiration]").innerHTML, {"name":"daysTilExpiration", "value": rowItemData["daysTilExpiration"]});
     removeSelectedDialogRow.appendChild(itemDaysTilExpiration.makeElement()); 
 
     return removeSelectedDialogRow;
