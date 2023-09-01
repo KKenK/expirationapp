@@ -91,52 +91,62 @@ class tableData {
 
 
 class ItemFormDialog {
-    addItemDialogElement;
-    addItemForm;
+    itemFormDialogElement;
+    itemFormDialogFormElement;
     nameInput;
     brandInput;
     quantityInput;
     unitSelect;
     expirationDate;
-    addItemDialogSubmitBtn;
+    itemFormDialogSubmitBtn;
 
-    constructor(addItemDialogElement, addItemForm, addItemDialogSubmitBtn) {
-        this.addItemDialogElement = addItemDialogElement;
-        this.addItemForm = addItemForm;
-        this.nameInput = addItemForm.querySelector("input[name=itemName]");
-        this.brandInput = addItemForm.querySelector("input[name=itemBrand]");
-        this.quantityInput = addItemForm.querySelector("input[name=quantity]");
-        this.unitSelect = addItemForm.querySelector("select[name=units]");
-        this.expirationDate = addItemForm.querySelector("input[name=expirationDate]");  
-        this.addItemDialogSubmitBtn = addItemDialogSubmitBtn;     
+    constructor(itemFormDialogElement) {
+        this.itemFormDialogElement = itemFormDialogElement;
+        this.itemFormDialogFormElement = itemFormDialogElement.querySelector("form");
+        this.nameInput = itemFormDialogElement.querySelector("input[name=itemName]");
+        this.brandInput = itemFormDialogElement.querySelector("input[name=itemBrand]");
+        this.quantityInput = itemFormDialogElement.querySelector("input[name=quantity]");
+        this.unitSelect = itemFormDialogElement.querySelector("select[name=units]");
+        this.expirationDate = itemFormDialogElement.querySelector("input[name=expirationDate]");  
+        this.itemFormDialogSubmitBtn = "";     
     }
 
-    populateFormData(item) {
+    populateFormData(item) {       
+        // Populate the form input fields with the argument inserted.
         this.nameInput.setAttribute("value", item["itemName"]);
         this.brandInput.setAttribute("value", item["itemBrand"]);
         this.quantityInput.setAttribute("value", item["quantity"]);
         this.unitSelect.setAttribute("value", item["units"]);
         this.expirationDate.setAttribute("value", item["expirationDate"]);
     }
+
+    clearForm() {
+        // Return the form inputs to an empty state.
+        this.nameInput.removeAttribute("value");
+        this.brandInput.removeAttribute("value");
+        this.quantityInput.removeAttribute("value");
+        this.unitSelect.removeAttribute("value");
+        this.expirationDate.removeAttribute("value");
+    }
 }
 
 function itemFormDialogFactory(submitBtnInnerHtml) {
 
-    const addItemDialogElement = document.createElement("dialog");
-    addItemDialogElement.setAttribute("id", "addNewItemDialog");
+    const itemFormDialogElement = document.createElement("dialog");
+    itemFormDialogElement.setAttribute("id", "addNewItemDialog");
 
-    let addItemForm = document.createElement("form");
-    addItemForm.setAttribute("method", "POST");
-    addItemForm.setAttribute("id", "addItemForm");
+    let itemFormDialogFormElement = document.createElement("form");
+    itemFormDialogFormElement.setAttribute("method", "POST");
+    itemFormDialogFormElement.setAttribute("id", "itemFormDialogFormElement");
 
     const itemName = new FormInputElement("itemName", "Name:", {"type": "text", "name":"itemName", "id":"itemName", "placeholder":"e.g. Butter", "required":"true"});
-    addItemForm.appendChild(itemName.makeInput());
+    itemFormDialogFormElement.appendChild(itemName.makeInput());
 
     const itemBrand = new FormInputElement("itemBrand", "Brand:", {"type": "text", "name":"itemBrand", "id":"itemBrand", "placeholder":"e.g. Tesco", "required":"true"});
-    addItemForm.appendChild(itemBrand.makeInput());
+    itemFormDialogFormElement.appendChild(itemBrand.makeInput());
     
     const quantity = new FormInputElement("quantity", "Quantity:", {"type": "number", "name":"quantity", "id":"quantity", "placeholder":"Enter numerical value", "min":"1","required":"true"});
-    addItemForm.appendChild(quantity.makeInput());
+    itemFormDialogFormElement.appendChild(quantity.makeInput());
 
     const unitsDivElement = document.createElement("div");
     const unitSelectLabel = document.createElement("label");
@@ -158,36 +168,36 @@ function itemFormDialogFactory(submitBtnInnerHtml) {
     unitSelectElement.appendChild(millilitresOptionElement);
 
     unitsDivElement.appendChild(unitSelectElement);
-    addItemForm.appendChild(unitsDivElement);
+    itemFormDialogFormElement.appendChild(unitsDivElement);
 
     const expirationDate = new FormInputElement("expirationDate", "Expiration Date", {"type": "date", "name":"expirationDate", "id":"expirationDate", "required":"true"});
-    addItemForm.appendChild(expirationDate.makeInput());
+    itemFormDialogFormElement.appendChild(expirationDate.makeInput());
 
-    const addItemDialogFormControlDiv = document.createElement("div");
+    const itemFormDialogFormControlDiv = document.createElement("div");
 
-    const addItemDialogSubmitBtn = document.createElement("button");
-    addItemDialogSubmitBtn.setAttribute("type", "submit")       
-    addItemDialogSubmitBtn.innerHTML = submitBtnInnerHtml; 
-    addItemDialogFormControlDiv.appendChild(addItemDialogSubmitBtn);
+    const itemFormDialogSubmitBtn = document.createElement("button");
+    itemFormDialogSubmitBtn.setAttribute("type", "submit")       
+    itemFormDialogSubmitBtn.innerHTML = submitBtnInnerHtml; 
+    itemFormDialogFormControlDiv.appendChild(itemFormDialogSubmitBtn);
     
     
-    const addItemDialogResetBtn = document.createElement("button");
-    addItemDialogResetBtn.setAttribute("type", "reset");
-    addItemDialogResetBtn.innerHTML = "Reset";
-    addItemDialogFormControlDiv.appendChild(addItemDialogResetBtn);
-    addItemForm.appendChild(addItemDialogFormControlDiv); 
+    const itemFormDialogResetBtn = document.createElement("button");
+    itemFormDialogResetBtn.setAttribute("type", "reset");
+    itemFormDialogResetBtn.innerHTML = "Reset";
+    itemFormDialogFormControlDiv.appendChild(itemFormDialogResetBtn);
+    itemFormDialogFormElement.appendChild(itemFormDialogFormControlDiv); 
     
     // Append the form to the dialog element.          
-    addItemDialogElement.appendChild(addItemForm);
+    itemFormDialogElement.appendChild(itemFormDialogFormElement);
 
-    const addItemDialogReturnBtn = document.createElement("button");  
-    addItemDialogReturnBtn.innerHTML = "Return";
-    addItemDialogElement.appendChild(addItemDialogReturnBtn);  
-    addItemDialogReturnBtn.addEventListener("click", (event) => {
-        addItemDialogElement.close();
+    const itemFormDialogReturnBtn = document.createElement("button");  
+    itemFormDialogReturnBtn.innerHTML = "Return";
+    itemFormDialogElement.appendChild(itemFormDialogReturnBtn);  
+    itemFormDialogReturnBtn.addEventListener("click", (event) => {
+        itemFormDialogElement.close();
     });
 
-    const itemFormDialog = new ItemFormDialog(addItemDialogElement, addItemForm, itemName, itemBrand, quantity, unitSelectElement, expirationDate, addItemDialogSubmitBtn);
+    const itemFormDialog = new ItemFormDialog(itemFormDialogElement, itemFormDialogFormElement, itemName, itemBrand, quantity, unitSelectElement, expirationDate, itemFormDialogSubmitBtn);
 
     return itemFormDialog
 }
@@ -616,91 +626,93 @@ function getCurrentItemData(rowElement, inventoryList) {
     return currentRowData;
 }
 
-function addRowEditButtonFunctionality(row, inventoryList, tableBody, tableManipulator) {
+function addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, tableBody, tableManipulator) {
    
     // Select the row in the inventory list.
     const currentRowData = getCurrentItemData(row, inventoryList);
 
     // Create the edit item Dialog
-    const editItemDialog = itemFormDialogFactory("Update Item");
-    document.querySelector("main").prepend(editItemDialog.addItemDialogElement);
+    const editItemDialog = itemFormDialog;
+
     
     // Fill the edit item dialog form with the items data.
     editItemDialog.populateFormData(currentRowData);
-    editItemDialog.addItemDialogElement.showModal();
+
+    // Add and configure the form's submit button
+    editItemDialog.itemFormDialogSubmitBtn = document.createElement("button");
+    editItemDialog.itemFormDialogSubmitBtn.setAttribute("type","submit");
+    editItemDialog.itemFormDialogSubmitBtn.innerHTML = "Edit Item";
+    editItemDialog.itemFormDialogFormElement.querySelector("div[id=formControlBtnGroup]").append(editItemDialog.itemFormDialogSubmitBtn);
     
-    // Add the event listener delete editItemDialog from the nodelist when closed.
-    editItemDialog.addItemDialogElement.addEventListener("close", (event) => {
+    editItemDialog.itemFormDialogSubmitBtn.addEventListener("click", event => {
         
-        editItemDialog.addItemDialogElement.remove();
+        // WHY DOES THIS WORK!!!!!
+        editItemDialog.itemFormDialogFormElement.addEventListener("submit", function editDialogFormSubmit(submitEvent) {
+        
+            submitEvent.preventDefault(); 
+
+            // Remove the eventListener associated with the itemDialogForm Submission.
+            this.removeEventListener("submit", editDialogFormSubmit);
     
-    });
-
-    editItemDialog.addItemForm.addEventListener("submit", (event) => {
-        
-        event.preventDefault();
-        
-
-        // Collect the form data in an object.
-        const editItemFormObject = new FormData(editItemDialog.addItemForm);
-
-        // Convert the FormData object to a JavaScript object which can be converted to a json object
-        const editItemJsObject = Object.fromEntries(editItemFormObject);
-
-        editItemJsObject["id"] = currentRowData["id"];
-
-        // Post the data to the editItemJson route.
-        itemPostRequest("http://127.0.0.1:5000/editItem/json", editItemJsObject, "Item edit successful: ").then(response => {
-            
-            // Replace the innerHtml of the current row with the new data. 
-            row.querySelector(["td[name=itemName"]).innerHTML = editItemJsObject["itemName"];
-            row.querySelector(["td[name=itemBrand"]).innerHTML = editItemJsObject["itemBrand"];
-            row.querySelector(["td[name=quantity"]).innerHTML = editItemJsObject["quantity"];
-            row.querySelector(["td[name=expirationDate"]).innerHTML = editItemJsObject["expirationDate"];
-            
-            // Calculate the new days tilExpiration.
-            const expirationDateObject = Date.parse(editItemJsObject["expirationDate"]);
-            const currentDate = new Date(Date.now());
-            
-            // Set the time on the currentDate object to 00:00.
-            currentDate.setHours(0,0,0,0);
-            const daysTilExpirationElement = row.querySelector(["td[name=daysTilExpiration"]);
-            const daysTilExpiration = Math.floor((expirationDateObject - currentDate) / 86400000);
- 
-            // Update the daysTilExpiration column.
-            daysTilExpirationElement.innerHTML = `${daysTilExpiration} days`;
-            daysTilExpirationElement.setAttribute("value", daysTilExpiration);
-
-            editItemJsObject["daysTilExpiration"] = daysTilExpiration; 
-
-            // Update the inventoryList array.
-            const currentItemIndex = inventoryList.indexOf(currentRowData);
-            if (currentItemIndex > -1) {
-                inventoryList.splice(currentItemIndex, 1);
-                inventoryList.push(editItemJsObject);
-            }
-
-            // Restore the rows bootstrap class to neutral.
-            row.className = "";
-
-            // Re-format the edited row.
-            tableManipulator.manipulateRow(row);
-
-            // Move the new row element to the correct position within the inventory table.
-            const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableBody.querySelectorAll("tr"), "daysTilExpiration", row);
-            const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
-
-            tableBody.insertBefore(row, itemNodeToPreceed);
-
-            editItemDialog.addItemDialogElement.close();
+            // Collect the form data in an object.
+            const editItemFormObject = new FormData(editItemDialog.itemFormDialogFormElement);
+    
+            // Convert the FormData object to a JavaScript object which can be converted to a json object
+            const editItemJsObject = Object.fromEntries(editItemFormObject);
+            console.log(editItemJsObject);
+            editItemJsObject["id"] = currentRowData["id"];
+    
+            // Post the data to the editItemJson route.
+            itemPostRequest("http://127.0.0.1:5000/editItem/json", editItemJsObject, "Item edit successful: ").then(response => {
+                
+                // Replace the innerHtml of the current row with the new data. 
+                row.querySelector(["td[name=itemName"]).innerHTML = editItemJsObject["itemName"];
+                row.querySelector(["td[name=itemBrand"]).innerHTML = editItemJsObject["itemBrand"];
+                row.querySelector(["td[name=quantity"]).innerHTML = editItemJsObject["quantity"];
+                row.querySelector(["td[name=expirationDate"]).innerHTML = editItemJsObject["expirationDate"];
+                
+                // Calculate the new days tilExpiration.
+                const expirationDateObject = Date.parse(editItemJsObject["expirationDate"]);
+                const currentDate = new Date(Date.now());
+                
+                // Set the time on the currentDate object to 00:00.
+                currentDate.setHours(0,0,0,0);
+                const daysTilExpirationElement = row.querySelector(["td[name=daysTilExpiration"]);
+                const daysTilExpiration = Math.floor((expirationDateObject - currentDate) / 86400000);
+     
+                // Update the daysTilExpiration column.
+                daysTilExpirationElement.innerHTML = `${daysTilExpiration} days`;
+                daysTilExpirationElement.setAttribute("value", daysTilExpiration);
+    
+                editItemJsObject["daysTilExpiration"] = daysTilExpiration; 
+    
+                // Update the inventoryList array.
+                const currentItemIndex = inventoryList.indexOf(currentRowData);
+                if (currentItemIndex > -1) {
+                    inventoryList.splice(currentItemIndex, 1);
+                    inventoryList.push(editItemJsObject);
+                }
+    
+                // Restore the rows bootstrap class to neutral.
+                row.className = "";
+    
+                // Re-format the edited row.
+                tableManipulator.manipulateRow(row);
+    
+                // Move the new row element to the correct position within the inventory table.
+                const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableBody.querySelectorAll("tr"), "daysTilExpiration", row);
+                const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
+    
+                tableBody.insertBefore(row, itemNodeToPreceed);
+                                
+                editItemDialog.itemFormDialogElement.close();
+            });
+    
         });
-
-
+    
     });
 
-    editItemDialog.addItemDialogElement.addEventListener("close", (event) => {
-        editItemDialog.addItemDialogElement.remove()
-    });
+    editItemDialog.itemFormDialogElement.showModal();
 }
 
 function addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRows, checkboxController) {
@@ -748,6 +760,10 @@ function addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRow
     document.getElementById("removeDialogControls").append(removeSingleConfirmBtn);
 
     removeSelectedDialog.showModal(); 
+}
+
+function itemDialogFormSubmit() {
+
 }
 
 addEventListener("load", (event) => {
@@ -812,12 +828,20 @@ addEventListener("load", (event) => {
         // Store the removeSelectedDialog buttons in varaiables.
         const removeSelectedDialog = document.getElementById("removeSelectedDialog");
 
+        // Initialise an instance of the itemFormDialog class.
+        const itemFormDialog = new ItemFormDialog(document.getElementById("itemFormDialog"));
+
+        // Add an eventListener for the itemDialog return button.
+        document.getElementById("itemFormDialogReturn").addEventListener("click", event => {
+            itemFormDialog.itemFormDialogElement.close();
+        });
+
         // Add functionality to the table row edit buttons.
         tableRows.forEach(row => {
             
             row.querySelector("td button[name = editBtn]").addEventListener("click", (event) => {
             
-                addRowEditButtonFunctionality(row, inventoryList, tableBody, tableManipulator);
+                addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, tableBody, tableManipulator);
         
             });
             
@@ -908,78 +932,97 @@ addEventListener("load", (event) => {
         
         });   
 
+        // EventListener to handle the itemFormDialog closure.
+        itemFormDialog.itemFormDialogElement.addEventListener("close", event => {
+            console.log("itemDialog closure triggered.")
+            itemFormDialog.clearForm();
+            itemFormDialog.itemFormDialogSubmitBtn.remove();
+        });
+
+
+
+        // Code block for Add item feature.
         const addItemBtn = document.getElementById("addItemBtn");
-
-        addItemBtn.addEventListener("click", (e) => {
-
-            const addItemDialog = itemFormDialogFactory("Add Item");
-
-            // Add functionality to the addItemDialog form submit button.
-            addItemDialog.addItemForm.addEventListener('submit', event => {
-                
-                event.preventDefault();
-                
-                // Collect the form data in an object.
-                const addItemFormData = new FormData(addItemDialog.addItemForm);
-
-                // Convert the FormData object to a JavaScript object which can be converted to a json object
-                const  addItemJsObject = Object.fromEntries(addItemFormData);
-
-                // Send the data to the server.
-                itemPostRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject, "Item addition successful: ").then(response => {
                     
-                    // Request the last item added to the inventory table.
-                    requestLastItem('http://127.0.0.1:5000/lastItemJSON').then(result => {
-
-                        // Add the new item to the inventory page.
-                        populateInventoryTable(tableBody, [result], checkboxController);
-                        
-                        
-                        // Update the tableBody and inventoryList.
-                        tableBody = document.getElementById("inventorytbody");
-                        tableRows = tableBody.querySelectorAll("tr");
-                        inventoryList.push(result);
-
-                        // Get the last item added to the inventory table i.e the new item added.
-                        const lastItemAdded = tableBody.lastChild;
-                        
-                        lastItemAdded.querySelector("td button[name = editBtn]").addEventListener("click", (event) => {
+        addItemBtn.addEventListener("click", event => {
             
-                            addRowEditButtonFunctionality(lastItemAdded, inventoryList, tableBody, tableManipulator);
+            const addItemFormDialog = itemFormDialog;
+
+            // Add and configure the form's submit button
+            addItemFormDialog.itemFormDialogSubmitBtn = document.createElement("button");
+            addItemFormDialog.itemFormDialogSubmitBtn.setAttribute("type","submit");
+            addItemFormDialog.itemFormDialogSubmitBtn.innerHTML = "Add Item";
+            addItemFormDialog.itemFormDialogFormElement.querySelector("div[id=formControlBtnGroup]").append(addItemFormDialog.itemFormDialogSubmitBtn);
+
+
+
+            addItemFormDialog.itemFormDialogSubmitBtn.addEventListener("click", event => {      
+            
+                // Add functionality to the itemFormDialog form submit button.
+                addItemFormDialog.itemFormDialogFormElement.addEventListener('submit', function itemDialogFormSubmit(submitEvent) {
+
+                    // Remove the eventListener associated with the form sunbmission
+                    this.removeEventListener("submit", itemDialogFormSubmit);                       
+                    
+                    // Prevent the form from submitting.
+                    submitEvent.preventDefault();
+                    
+                    // Collect the form data in an object.
+                    const itemFormDialogFormElementData = new FormData(addItemFormDialog.itemFormDialogFormElement);
+
+                    // Convert the FormData object to a JavaScript object which can be converted to a json object
+                    const  addItemJsObject = Object.fromEntries(itemFormDialogFormElementData);
+
+                    // Send the data to the server.
+                    itemPostRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject, "Item addition successful: ").then(response => {
+                        
+                        // Request the last item added to the inventory table.
+                        requestLastItem('http://127.0.0.1:5000/lastItemJSON').then(result => {
+
+                            // Add the new item to the inventory page.
+                            populateInventoryTable(tableBody, [result], checkboxController);
+                            
+                            
+                            // Update the tableBody and inventoryList.
+                            tableBody = document.getElementById("inventorytbody");
+                            tableRows = tableBody.querySelectorAll("tr");
+                            inventoryList.push(result);
+
+                            // Get the last item added to the inventory table i.e the new item added.
+                            const lastItemAdded = tableBody.lastChild;
+                            
+                            lastItemAdded.querySelector("td button[name = editBtn]").addEventListener("click", (event) => {
+                
+                                addRowEditButtonFunctionality(lastItemAdded, inventoryList, addItemFormDialog, tableBody, tableManipulator);
+                            });
+
+                            lastItemAdded.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {
+                
+                                addRowDeleteButtonFunctionality(lastItemAdded, inventoryList, tableBody, tableRows, checkboxController);
+                        
+                            });  
+
+                            // Format the new row element.
+                            tableManipulator.manipulateRow(lastItemAdded);
+                        
+                            // Move the new row element to the correct position within the inventory table.
+                            const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
+                            const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
+
+                            tableBody.insertBefore(lastItemAdded, itemNodeToPreceed);
+                                                        
+                            addItemFormDialog.itemFormDialogElement.close();
                         });
 
-                        lastItemAdded.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {
-            
-                            addRowDeleteButtonFunctionality(lastItemAdded, inventoryList, tableBody, tableRows, checkboxController);
-                    
-                        });                       
-                        // Format the new row element.
-                        tableManipulator.manipulateRow(lastItemAdded);
-                    
-                        // Move the new row element to the correct position within the inventory table.
-                        const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
-                        const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
+                    });            
 
-                        tableBody.insertBefore(lastItemAdded, itemNodeToPreceed);
-                         
-                        addItemDialog.addItemDialogElement.close();
-                    });
+                            
+                }); 
 
-
-                });            
-
-            }); 
-            
-            addItemDialog.addItemDialogElement.addEventListener("close", (e) => {
-        
-                addItemDialog.addItemDialogElement.remove();
-        
             });
 
-            document.querySelector("main").prepend(addItemDialog.addItemDialogElement);   
-            
-            addItemDialog.addItemDialogElement.showModal();
-
+            addItemFormDialog.itemFormDialogElement.showModal();
+        
         });
 
     });
