@@ -111,6 +111,14 @@ class ItemFormDialog {
         this.itemFormDialogSubmitBtn = "";     
     }
 
+    createDialogFormSubmitBtn(innerHtmlString) {
+        // Create the dialog form submit button
+        this.itemFormDialogSubmitBtn = document.createElement("button");
+        this.itemFormDialogSubmitBtn.setAttribute("type","submit");
+        this.itemFormDialogSubmitBtn.innerHTML = innerHtmlString;
+        this.itemFormDialogFormElement.querySelector("div[id=formControlBtnGroup]").prepend(this.itemFormDialogSubmitBtn);
+    }
+
     populateFormData(item) {       
         // Populate the form input fields with the argument inserted.
         this.nameInput.setAttribute("value", item["itemName"]);
@@ -639,10 +647,7 @@ function addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, table
     editItemDialog.populateFormData(currentRowData);
 
     // Add and configure the form's submit button
-    editItemDialog.itemFormDialogSubmitBtn = document.createElement("button");
-    editItemDialog.itemFormDialogSubmitBtn.setAttribute("type","submit");
-    editItemDialog.itemFormDialogSubmitBtn.innerHTML = "Edit Item";
-    editItemDialog.itemFormDialogFormElement.querySelector("div[id=formControlBtnGroup]").append(editItemDialog.itemFormDialogSubmitBtn);
+    editItemDialog.createDialogFormSubmitBtn("Edit Item")
     
     editItemDialog.itemFormDialogSubmitBtn.addEventListener("click", event => {
         
@@ -659,7 +664,7 @@ function addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, table
     
             // Convert the FormData object to a JavaScript object which can be converted to a json object
             const editItemJsObject = Object.fromEntries(editItemFormObject);
-            console.log(editItemJsObject);
+
             editItemJsObject["id"] = currentRowData["id"];
     
             // Post the data to the editItemJson route.
@@ -939,8 +944,6 @@ addEventListener("load", (event) => {
             itemFormDialog.itemFormDialogSubmitBtn.remove();
         });
 
-
-
         // Code block for Add item feature.
         const addItemBtn = document.getElementById("addItemBtn");
                     
@@ -949,12 +952,7 @@ addEventListener("load", (event) => {
             const addItemFormDialog = itemFormDialog;
 
             // Add and configure the form's submit button
-            addItemFormDialog.itemFormDialogSubmitBtn = document.createElement("button");
-            addItemFormDialog.itemFormDialogSubmitBtn.setAttribute("type","submit");
-            addItemFormDialog.itemFormDialogSubmitBtn.innerHTML = "Add Item";
-            addItemFormDialog.itemFormDialogFormElement.querySelector("div[id=formControlBtnGroup]").append(addItemFormDialog.itemFormDialogSubmitBtn);
-
-
+            addItemFormDialog.createDialogFormSubmitBtn("Add Item");
 
             addItemFormDialog.itemFormDialogSubmitBtn.addEventListener("click", event => {      
             
