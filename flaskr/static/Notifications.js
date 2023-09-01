@@ -31,7 +31,6 @@ class TableManipulator {
     }
 }
 
-
 class RowObject {
     
     constructor(row, daysTilExpiration, expirationDate, itemName) {
@@ -62,6 +61,7 @@ function rowObjectCreator (row) {
     const rowObject = new RowObject(row, daysTilExpiration, expirationDate, itemName);
 
     return rowObject;
+
 } 
 
 class tableData {
@@ -75,6 +75,7 @@ class tableData {
         this.elementdataName = elementdataName;
         this.itemAttributeDict = itemAttributeDict;
         this.tableDataElement = document.createElement(this.elementTag);
+
     }
     
     makeElement() {
@@ -86,6 +87,7 @@ class tableData {
         this.tableDataElement.innerHTML = this.elementdataName;
 
         return this.tableDataElement;
+
     }
 }
 
@@ -109,6 +111,7 @@ class ItemFormDialog {
         this.unitSelect = itemFormDialogElement.querySelector("select[name=units]");
         this.expirationDate = itemFormDialogElement.querySelector("input[name=expirationDate]");  
         this.itemFormDialogSubmitBtn = "";     
+
     }
 
     createDialogFormSubmitBtn(innerHtmlString) {
@@ -117,6 +120,7 @@ class ItemFormDialog {
         this.itemFormDialogSubmitBtn.setAttribute("type","submit");
         this.itemFormDialogSubmitBtn.innerHTML = innerHtmlString;
         this.itemFormDialogFormElement.querySelector("div[id=formControlBtnGroup]").prepend(this.itemFormDialogSubmitBtn);
+  
     }
 
     populateFormData(item) {       
@@ -126,6 +130,7 @@ class ItemFormDialog {
         this.quantityInput.setAttribute("value", item["quantity"]);
         this.unitSelect.setAttribute("value", item["units"]);
         this.expirationDate.setAttribute("value", item["expirationDate"]);
+   
     }
 
     clearForm() {
@@ -135,79 +140,9 @@ class ItemFormDialog {
         this.quantityInput.removeAttribute("value");
         this.unitSelect.removeAttribute("value");
         this.expirationDate.removeAttribute("value");
+    
     }
-}
 
-function itemFormDialogFactory(submitBtnInnerHtml) {
-
-    const itemFormDialogElement = document.createElement("dialog");
-    itemFormDialogElement.setAttribute("id", "addNewItemDialog");
-
-    let itemFormDialogFormElement = document.createElement("form");
-    itemFormDialogFormElement.setAttribute("method", "POST");
-    itemFormDialogFormElement.setAttribute("id", "itemFormDialogFormElement");
-
-    const itemName = new FormInputElement("itemName", "Name:", {"type": "text", "name":"itemName", "id":"itemName", "placeholder":"e.g. Butter", "required":"true"});
-    itemFormDialogFormElement.appendChild(itemName.makeInput());
-
-    const itemBrand = new FormInputElement("itemBrand", "Brand:", {"type": "text", "name":"itemBrand", "id":"itemBrand", "placeholder":"e.g. Tesco", "required":"true"});
-    itemFormDialogFormElement.appendChild(itemBrand.makeInput());
-    
-    const quantity = new FormInputElement("quantity", "Quantity:", {"type": "number", "name":"quantity", "id":"quantity", "placeholder":"Enter numerical value", "min":"1","required":"true"});
-    itemFormDialogFormElement.appendChild(quantity.makeInput());
-
-    const unitsDivElement = document.createElement("div");
-    const unitSelectLabel = document.createElement("label");
-    unitSelectLabel.setAttribute("for", "units");
-    unitSelectLabel.innerHTML = "Units:";
-    unitsDivElement.appendChild(unitSelectLabel)
-    const unitSelectElement = document.createElement("select");
-    unitSelectElement.setAttribute("name", "units");
-    unitSelectElement.setAttribute("id", "units");
-
-    gramOptionElement = document.createElement("option");
-    gramOptionElement.setAttribute("value", "grams");
-    gramOptionElement.innerHTML = "grams";
-    unitSelectElement.appendChild(gramOptionElement);
-
-    millilitresOptionElement = document.createElement("option");
-    millilitresOptionElement.setAttribute("value", "millilitress");
-    millilitresOptionElement.innerHTML = "millilitres";
-    unitSelectElement.appendChild(millilitresOptionElement);
-
-    unitsDivElement.appendChild(unitSelectElement);
-    itemFormDialogFormElement.appendChild(unitsDivElement);
-
-    const expirationDate = new FormInputElement("expirationDate", "Expiration Date", {"type": "date", "name":"expirationDate", "id":"expirationDate", "required":"true"});
-    itemFormDialogFormElement.appendChild(expirationDate.makeInput());
-
-    const itemFormDialogFormControlDiv = document.createElement("div");
-
-    const itemFormDialogSubmitBtn = document.createElement("button");
-    itemFormDialogSubmitBtn.setAttribute("type", "submit")       
-    itemFormDialogSubmitBtn.innerHTML = submitBtnInnerHtml; 
-    itemFormDialogFormControlDiv.appendChild(itemFormDialogSubmitBtn);
-    
-    
-    const itemFormDialogResetBtn = document.createElement("button");
-    itemFormDialogResetBtn.setAttribute("type", "reset");
-    itemFormDialogResetBtn.innerHTML = "Reset";
-    itemFormDialogFormControlDiv.appendChild(itemFormDialogResetBtn);
-    itemFormDialogFormElement.appendChild(itemFormDialogFormControlDiv); 
-    
-    // Append the form to the dialog element.          
-    itemFormDialogElement.appendChild(itemFormDialogFormElement);
-
-    const itemFormDialogReturnBtn = document.createElement("button");  
-    itemFormDialogReturnBtn.innerHTML = "Return";
-    itemFormDialogElement.appendChild(itemFormDialogReturnBtn);  
-    itemFormDialogReturnBtn.addEventListener("click", (event) => {
-        itemFormDialogElement.close();
-    });
-
-    const itemFormDialog = new ItemFormDialog(itemFormDialogElement, itemFormDialogFormElement, itemName, itemBrand, quantity, unitSelectElement, expirationDate, itemFormDialogSubmitBtn);
-
-    return itemFormDialog
 }
 
 function populateInventoryTable(tableBodyElement, inventoryList, checkboxController) {
@@ -218,7 +153,9 @@ function populateInventoryTable(tableBodyElement, inventoryList, checkboxControl
         const rowItemElement = createRowTableElement(item, checkboxController)
         
         tableBodyElement.appendChild(rowItemElement);
+    
     });
+
 }
 
 function  createRowTableElement(item, checkboxController) {
@@ -239,6 +176,7 @@ function  createRowTableElement(item, checkboxController) {
     itemCheckboxElement.addEventListener("change", (event) =>{
 
         checkboxController.updateMasterCheckboxState(itemCheckboxElement.checked);
+    
     });
     
     itemCheckboxTd.appendChild(itemCheckboxElement);
@@ -274,33 +212,6 @@ function  createRowTableElement(item, checkboxController) {
     row.appendChild(itemDeleteBtnTd);
 
     return row;
-}
-
-// To be removed
-class ExpirationHandler {
-    expiredActionArray;
-    expirationWarningActionArray; 
-    
-    constructor(expiredActionArray, expirationWarningActionArray) {
-        this.expiredActionArray = expiredActionArray;
-        this.expirationWarningActionArray = expirationWarningActionArray;
-    }
-    
-    checkExpiration(currentRowObject) {
-        //Determines the item is expiring/expired and determines which functions should be called on it.
-        if(currentRowObject.daysTilExpiration != NaN || currentRowObject.daysTilExpiration < 35) {
-
-            const expirationStatusActionArray = (isNaN(currentRowObject.daysTilExpiration) ? this.expiredActionArray : this.expirationWarningActionArray);
-
-            expirationStatusActionArray.forEach(expirationAction => {
-        
-                expirationAction(currentRowObject)
-        
-            });
-
-        } 
-    
-    }
 
 }
 
@@ -321,26 +232,35 @@ function expirationHandlerFactory(expiredActionArray, expirationWarningActionArr
         } 
     
     }
+    
     return checkExpiration;
+
 }
 
 function formatExpiredInnerHTML(currentRowObject) {
+    
     currentRowObject.row.children[5].innerHTML = "Expired"
+
 }
 
 function addWarningClassName(currentRowObject) {
+ 
     currentRowObject.row.className="table-warning";
+
 }
 
 
 function addDangerClassName(currentRowObject) {
+    
     currentRowObject.row.className="table-danger";
+
 }
 
 
 function notificationFactory(title, text) {
 
     return new Notification(title, { body:text })
+
 }
 
 function generateExpiredNotification(currentRowObject) {
@@ -352,6 +272,7 @@ function generateExpiredNotification(currentRowObject) {
     const notification = notificationFactory(title, text);
 
     return notification;
+
 }
 
 function generateWarningNotification(currentRowObject) {
@@ -363,6 +284,7 @@ function generateWarningNotification(currentRowObject) {
     const notification = notificationFactory(title, text);
 
     return notification;
+
 }
 
 class CheckboxController {
@@ -381,23 +303,22 @@ class CheckboxController {
     masterCheckboxToggle () {
         if (this.masterCheckbox.checked == true) {
             this.toggleAllCheckboxes(true);
-            this.checkedCheckboxCounter = this.checkBoxNo;
-
+            this.checkedCheckboxCounter = this.checkBoxNo;           
+        
         } else if (this.masterCheckbox.checked == false) {
             this.toggleAllCheckboxes(false) ;
             this.checkedCheckboxCounter = 0;
-
         }
+    
     }
 
     updateMasterCheckboxState (checkboxCheckedValue) {
         if (checkboxCheckedValue == true) {
             this.checkedCheckboxCounter++;
-            this.masterCheckbox.indeterminate = true;
-            
+            this.masterCheckbox.indeterminate = true;   
+        
         } else if (checkboxCheckedValue == false) {
             this.checkedCheckboxCounter--;
-
         };
 
         if (checkboxCheckedValue == false && this.checkedCheckboxCounter != 0) {
@@ -407,11 +328,12 @@ class CheckboxController {
         } else if (this.checkedCheckboxCounter == this.checkBoxNo) {
             this.masterCheckbox.indeterminate = false;
             this.masterCheckbox.checked = true;
-
+        
         } else if (this.checkedCheckboxCounter == 0) {
             this.masterCheckbox.indeterminate = false;
             this.masterCheckbox.checked = false;
         };
+    
     }
 
     toggleAllCheckboxes(checkedValue) {
@@ -419,7 +341,9 @@ class CheckboxController {
         this.itemCheckboxeArray.forEach( itemCheckbox => {
             itemCheckbox.checked = checkedValue;
         });
+   
     }
+
 }
 
 async function requestInventoryList() {
@@ -431,6 +355,7 @@ async function requestInventoryList() {
     const inventoryList = await response.json();
     
     return inventoryList;
+
 }
 
 function populateRemoveSelectedDialog(tableRows, removeSelectedDialog, inventoryList) {
@@ -475,6 +400,7 @@ function createRemoveDialogTrElement(rowElement,  inventoryList) {
     removeSelectedDialogRow.appendChild(itemDaysTilExpiration.makeElement()); 
 
     return removeSelectedDialogRow;
+
 }
 
 function clearDialogTable(dialog) {
@@ -482,7 +408,7 @@ function clearDialogTable(dialog) {
     dialogTableRows = dialog.querySelectorAll("table tbody tr");
 
     dialogTableRows.forEach(row => {
-        row.remove();
+        row.remove(); 
     });
 
 }
@@ -496,7 +422,9 @@ function getSelectedIds() {
             selectedItemIdList.push(input.value)
         }
     });
+
     return selectedItemIdList;
+
 }
 
 async function deleteDataRequest(route, data) {
@@ -567,38 +495,6 @@ function removeSelectedItemsFromInventoryTable(selectedItemIdList, tableRows) {
     return tableRows;
 
 }
-class FormInputElement {
-    inputName;
-    labelInnerHTML;
-    inputAttributeDict;
-
-    constructor(inputName, labelInnerHTML, inputAttributeDict) {
-        this.inputName = inputName;
-        this.labelInnerHTML = labelInnerHTML;
-        this.inputAttributeDict = inputAttributeDict;
-    }
-    
-    makeInput() {
-        const inputDiv = document.createElement("div");
-        
-        let itemInputLabel = document.createElement("label");
-        itemInputLabel.setAttribute("for", this.inputName);
-        itemInputLabel.innerHTML = this.labelInnerHTML;    
-        inputDiv.appendChild(itemInputLabel);   
-
-        const inputElement = document.createElement("input");
-
-        Object.keys(this.inputAttributeDict).forEach(key => {
-            inputElement.setAttribute(key, this.inputAttributeDict[key]);
-        });
-
-        inputDiv.appendChild(inputElement);
-
-        return inputDiv;
-    }
-
-}
-
 
 function findProceedingRowByTargetColumn(tableRows, targetColumn, lastItemAdded) {
     // Function that loops through table rows and determines where the row in question should be placed based on the column in question.
@@ -765,10 +661,6 @@ function addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRow
     document.getElementById("removeDialogControls").append(removeSingleConfirmBtn);
 
     removeSelectedDialog.showModal(); 
-}
-
-function itemDialogFormSubmit() {
-
 }
 
 addEventListener("load", (event) => {
