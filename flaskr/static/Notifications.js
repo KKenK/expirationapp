@@ -728,6 +728,9 @@ addEventListener("load", (event) => {
         // Initialise an instance of the itemFormDialog class.
         const itemFormDialog = new ItemFormDialog(document.getElementById("itemFormDialog"));
 
+        // Clear the itemFormDialog of the initialised values.
+        itemFormDialog.clearForm();
+        
         // Add an eventListener for the itemDialog return button.
         document.getElementById("itemFormDialogReturn").addEventListener("click", event => {
             itemFormDialog.itemFormDialogElement.close();
