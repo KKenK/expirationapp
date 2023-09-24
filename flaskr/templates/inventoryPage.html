@@ -11,8 +11,54 @@
     </header>
     
     <main>
-
-    <dialog id="removeSelectedDialog">
+        
+        <dialog id="itemFormDialog">
+            
+            <form method="POST" id="itemForm">
+                
+                <div>
+                    
+                    <label for="itemName">Name:</label>
+                    <input type="text" name="itemName" id="itemName" placeholder="e.g. Butter" required="true" value="Condensed Milk">
+                
+                </div>
+                
+                <div>
+                    
+                    <label for="itemBrand">Brand:</label>    
+                    <input type="text" name="itemBrand" id="itemBrand" placeholder="e.g. Tesco" required="true" value="Carniton">
+                
+                </div>
+                
+                <div>
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" name="quantity" id="quantity" placeholder="Enter numerical value" min="1" required="true" value="397"></div>
+                
+                <div>
+                    <label for="units">Units:</label>
+                    <select name="units" id="units" value="grams">
+                        <option value="grams">grams</option>
+                        <option value="millilitress">millilitres</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="expirationDate">Expiration Date</label>
+                    <input type="date" name="expirationDate" id="expirationDate" required="true" value="2023-08-29">
+                </div>
+                
+                <div id="formControlBtnGroup">
+                    <button type="reset">Reset</button>  
+                </div>
+            
+            </form>
+            
+            <button id="itemFormDialogReturn">Return</button>
+        
+        </dialog>
+        
+        
+        <dialog id="removeSelectedDialog">
         
         <p>Are you sure you want to remove:</p>
         
