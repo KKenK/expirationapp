@@ -17,6 +17,8 @@ from flask import (
     Blueprint, render_template, request
     )
 
+import json
+
 def initialise_itemGetter():
 
     daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
@@ -30,12 +32,12 @@ def initialise_itemGetter():
 bp = Blueprint('blueprintRemoveSelectedItems', __name__, url_prefix='/removeSelected')
 
 @bp.route("/", methods=["POST"])
-def removeSelecteItemsPage():
+def removeSelectedItemsPage():
     
     itemGetter = initialise_itemGetter()
 
     selectedItemIdList = [itemId for itemId in request.form.values()]
-        
+
     selectedItemsList = itemGetter.getMultipleItems(selectedItemIdList, placeholder_maker.PlaceholderMaker)
 
     return render_template("removeSelectedConfirmation.html", selectedItemsList=selectedItemsList)
@@ -51,6 +53,33 @@ def selectedItemsRemovedSuccessPage():
     inventoryModifier.removeMultipleItems(selectedItemIds)
 
     return render_template("removeItemSuccessful.html")
+
+@bp.route("/json", methods=["DELETE"])
+def removeSelectedItemsJSON():
+    print(removeSelectedItemsJSON)
+    selectedItemIdList = [(itemId,) for itemId in request.get_json()]
+
+    print(selectedItemIdList)
+
+    inventoryModifier  = inventory_modifier.InventoryModifier(db.DatabaseConnector)
+    
+    inventoryModifier.removeMultipleItems(selectedItemIdList)
+
+    return json.JSONEncoder().encode("Item/items successfully removed from inventory")
+
+@bp.route("/singleJson", methods=["DELETE"])
+def removeSingleItemJSON():
+    
+    selectedItemId = request.get_json()
+
+    print(selectedItemId)
+
+    inventoryModifier  = inventory_modifier.InventoryModifier(db.DatabaseConnector)
+    
+    # Remove the item selected from the database
+    inventoryModifier.removeItem(selectedItemId)
+
+    return json.JSONEncoder().encode("Item %s successfully removed from inventory" % selectedItemId)
 
 @bp.route("/<int:itemId>")
 def removeSingleItemPage(itemId):
@@ -72,6 +101,7 @@ def itemRemovalSuccessPage():
     inventoryModifier.removeItem(request.form.get("itemId"))
     
     return render_template("removeItemSuccessful.html")
+
 
 """
 @bp.route("/<int:itemId>")

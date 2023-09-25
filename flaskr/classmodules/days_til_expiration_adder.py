@@ -8,7 +8,7 @@ class DaysTilExpirationAdder():
     def addDaysTilExpirationDate(self, itemDict):
         """Add the days until expiry and check whether the item is expired"""
         itemDict['daysTilExpiration'] = self.DaysTilExpirationCalculator.calculateDaysUntilExpiration(itemDict['expirationDate'])
-
+        """
         # Should this be here or in the CompleteItemDictMaker?
         itemDict['daysTilExpiration'] = self.ExpiredFormatter.formatExpired(itemDict['daysTilExpiration'])
 
@@ -16,6 +16,6 @@ class DaysTilExpirationAdder():
         if itemDict['daysTilExpiration'] != 'Expired':
             
             itemDict['daysTilExpiration'] = str(itemDict['daysTilExpiration']) + ' days'
-        
+        """
         return itemDict
     
