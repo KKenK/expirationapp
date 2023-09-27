@@ -30,6 +30,87 @@ class TableManipulator {
         });       
     }
 }
+class InventoryTable {
+
+    constructor(tableBodyElement, checkboxController) {
+        
+        this.tableBodyElement = tableBodyElement;
+
+        this.checkboxController = checkboxController;
+    
+    }
+    
+    populateInventoryTable(inventoryList) {
+        // Create the table row elements using a list of item dictionaries.
+
+        inventoryList.forEach(item => {
+            
+            const rowItemElement = this.createTableRowElement(item)
+            
+            this.tableBodyElement.appendChild(rowItemElement);
+        
+        });
+
+    }
+
+    // Can I make this private?
+    createTableRowElement(item) {
+        // Take in item dictionary and construct a row element.
+        let row = document.createElement("tr");
+        
+        const itemCheckboxTd = document.createElement("td");
+        const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]}); 
+        const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
+        
+        
+        const itemCheckboxElement = itemCheckbox.makeElement();
+        
+        this.checkboxController.checkBoxNo++;
+        this.checkboxController.itemCheckboxeArray.push(itemCheckboxElement)
+
+        // Add event listener to checkbox element to trigger masterSelectBox's indeterminate state
+        itemCheckboxElement.addEventListener("change", (event) =>{
+
+            this.checkboxController.updateMasterCheckboxState(itemCheckboxElement.checked);
+        
+        });
+        
+        itemCheckboxTd.appendChild(itemCheckboxElement);
+        itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
+
+        row.appendChild(itemCheckboxTd);
+
+
+        const itemName = new tableData("td", item["itemName"], {"name":"itemName"});
+        row.appendChild(itemName.makeElement());
+
+        const itemBrand = new tableData("td", item["itemBrand"], {"name":"itemBrand"});
+        row.appendChild(itemBrand.makeElement());    
+        
+        const itemQuantity = new tableData("td", item["quantity"], {"name":"quantity"});
+        row.appendChild(itemQuantity.makeElement());    
+
+        const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
+        row.appendChild(itemExpirationDate.makeElement());   
+
+        const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": item["daysTilExpiration"]});
+        row.appendChild(itemDaysTilExpiration.makeElement()); 
+
+        const itemEditBtnTd = document.createElement("td");
+        const itemEditBtn = new tableData("button", "edit", {"name":"editBtn", "value": item["id"]});
+        itemEditBtnTd.appendChild(itemEditBtn.makeElement());
+                
+        row.appendChild(itemEditBtnTd);
+
+        const itemDeleteBtnTd = document.createElement("td");
+        const itemDeleteBtn = new tableData("button", "delete", {"name":"deleteBtn", "value": item["id"]});
+        itemDeleteBtnTd.appendChild(itemDeleteBtn.makeElement());
+        row.appendChild(itemDeleteBtnTd);
+
+        return row;
+    }
+
+}
 
 class RowObject {
     
@@ -142,76 +223,6 @@ class ItemFormDialog {
         this.expirationDate.removeAttribute("value");
     
     }
-
-}
-
-function populateInventoryTable(tableBodyElement, inventoryList, checkboxController) {
-    // Create the table row elements using a list of item dictionaries.
-
-    inventoryList.forEach(item => {
-        
-        const rowItemElement = createRowTableElement(item, checkboxController)
-        
-        tableBodyElement.appendChild(rowItemElement);
-    
-    });
-
-}
-
-function  createRowTableElement(item, checkboxController) {
-    // Take in item dictionary and construct a row element.
-    let row = document.createElement("tr");
-    
-    const itemCheckboxTd = document.createElement("td");
-    const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]}); 
-    const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
-    
-    
-    const itemCheckboxElement = itemCheckbox.makeElement();
-    
-    checkboxController.checkBoxNo++;
-    checkboxController.itemCheckboxeArray.push(itemCheckboxElement)
-
-    // Add event listener to checkbox element to trigger masterSelectBox's indeterminate state
-    itemCheckboxElement.addEventListener("change", (event) =>{
-
-        checkboxController.updateMasterCheckboxState(itemCheckboxElement.checked);
-    
-    });
-    
-    itemCheckboxTd.appendChild(itemCheckboxElement);
-    itemCheckboxTd.appendChild(itemCheckboxLabel.makeElement());
-
-    row.appendChild(itemCheckboxTd);
-
-
-    const itemName = new tableData("td", item["itemName"], {"name":"itemName"});
-    row.appendChild(itemName.makeElement());
-
-    const itemBrand = new tableData("td", item["itemBrand"], {"name":"itemBrand"});
-    row.appendChild(itemBrand.makeElement());    
-    
-    const itemQuantity = new tableData("td", item["quantity"], {"name":"quantity"});
-    row.appendChild(itemQuantity.makeElement());    
-
-    const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
-    row.appendChild(itemExpirationDate.makeElement());   
-
-    const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": item["daysTilExpiration"]});
-    row.appendChild(itemDaysTilExpiration.makeElement()); 
-
-    const itemEditBtnTd = document.createElement("td");
-    const itemEditBtn = new tableData("button", "edit", {"name":"editBtn", "value": item["id"]});
-    itemEditBtnTd.appendChild(itemEditBtn.makeElement());
-            
-    row.appendChild(itemEditBtnTd);
-
-    const itemDeleteBtnTd = document.createElement("td");
-    const itemDeleteBtn = new tableData("button", "delete", {"name":"deleteBtn", "value": item["id"]});
-    itemDeleteBtnTd.appendChild(itemDeleteBtn.makeElement());
-    row.appendChild(itemDeleteBtnTd);
-
-    return row;
 
 }
 
@@ -689,12 +700,13 @@ addEventListener("load", (event) => {
 
         let tableBody = document.getElementById("inventorytbody");
         
+        const inventoryTable = new InventoryTable(tableBody, checkboxController);
 
-        populateInventoryTable(tableBody, inventoryList, checkboxController);
+        inventoryTable.populateInventoryTable(inventoryList);
 
         var permission = Notification.permission;
 
-        let tableRows = tableBody.querySelectorAll("tr");
+        let tableRows = inventoryTable.tableBodyElement.querySelectorAll("tr");
         
         // Initialise the arrays for functions perform actions based upon the item expiration date.
         let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
