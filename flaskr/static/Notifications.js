@@ -1,35 +1,5 @@
 
-class TableManipulator {
-    //Takes in a table row array and iterates over each row performing functions.
-    tableRows;
-    rowManipulatorArray;
 
-    constructor(tableRows, rowManipulatorArray) {
-        this.tableRows = tableRows;
-        this.rowManipulatorArray = rowManipulatorArray;
-
-    }
-    
-    iterateOverRows() {
-
-        this.tableRows.forEach(row => {
-
-            this.manipulateRow(row);
-
-        });
-
-    }
-    manipulateRow(row) {
-
-        const currentRowObject = rowObjectCreator(row);
-
-        this.rowManipulatorArray.forEach( rowManipulator =>{
-
-            rowManipulator(currentRowObject);
-
-        });       
-    }
-}
 class InventoryTable {
 
     constructor(tableBodyElement, checkboxController) {
@@ -110,6 +80,48 @@ class InventoryTable {
         return row;
     }
 
+    clearTable() {
+        // Loop through the table rows and remove each element
+        
+        this.tableBodyElement.querySelectorAll("tr").forEach(row => {
+            row.remove()
+            this.checkboxController.reset()
+        });
+
+    }
+
+}
+
+class TableManipulator {
+    //Takes in a table row array and iterates over each row performing functions.
+    tableRows;
+    rowManipulatorArray;
+
+    constructor(tableRows, rowManipulatorArray) {
+        this.tableRows = tableRows;
+        this.rowManipulatorArray = rowManipulatorArray;
+
+    }
+    
+    iterateOverRows() {
+
+        this.tableRows.forEach(row => {
+
+            this.manipulateRow(row);
+
+        });
+
+    }
+    manipulateRow(row) {
+
+        const currentRowObject = rowObjectCreator(row);
+
+        this.rowManipulatorArray.forEach( rowManipulator =>{
+
+            rowManipulator(currentRowObject);
+
+        });       
+    }
 }
 
 class RowObject {
@@ -207,20 +219,28 @@ class ItemFormDialog {
     populateFormData(item) {       
         // Populate the form input fields with the argument inserted.
         this.nameInput.setAttribute("value", item["itemName"]);
+        this.nameInput.value = item["itemName"];
         this.brandInput.setAttribute("value", item["itemBrand"]);
+        this.brandInput.value = item["itemBrand"];
         this.quantityInput.setAttribute("value", item["quantity"]);
+        this.quantityInput.value = item["quantity"];
         this.unitSelect.setAttribute("value", item["units"]);
+        this.unitSelect.value = item["units"];
         this.expirationDate.setAttribute("value", item["expirationDate"]);
-   
+        this.expirationDate.value = item["expirationDate"];  
     }
 
     clearForm() {
         // Return the form inputs to an empty state.
         this.nameInput.removeAttribute("value");
+        this.nameInput.value = "";
         this.brandInput.removeAttribute("value");
+        this.brandInput.value = "";
         this.quantityInput.removeAttribute("value");
+        this.quantityInput.value = "";
         this.unitSelect.removeAttribute("value");
         this.expirationDate.removeAttribute("value");
+        this.expirationDate.value= "";
     
     }
 
@@ -311,7 +331,15 @@ class CheckboxController {
 
     }
 
+    reset() {
+        // Reset the state of the CheckboxController attributes when it was initialised.
+        this.checkBoxNo = 0;
+        this.itemCheckboxeArray = [];
+        this.checkedCheckboxCounter = 0;
+    }
+
     masterCheckboxToggle () {
+        // Call toggleAllCheckboxes to check/uncheck all table row checkboxes the mastercheckbox is checked/unchecked.
         if (this.masterCheckbox.checked == true) {
             this.toggleAllCheckboxes(true);
             this.checkedCheckboxCounter = this.checkBoxNo;           
@@ -324,6 +352,7 @@ class CheckboxController {
     }
 
     updateMasterCheckboxState (checkboxCheckedValue) {
+        // Update the master checkbox state depeending on whether table row checkboxes are manually checked/unchecked.
         if (checkboxCheckedValue == true) {
             this.checkedCheckboxCounter++;
             this.masterCheckbox.indeterminate = true;   
@@ -541,7 +570,7 @@ function getCurrentItemData(rowElement, inventoryList) {
     return currentRowData;
 }
 
-function addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, tableBody, tableManipulator) {
+function addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, inventoryTable, tableManipulator) {
    
     // Select the row in the inventory list.
     const currentRowData = getCurrentItemData(row, inventoryList);
@@ -612,10 +641,10 @@ function addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, table
                 tableManipulator.manipulateRow(row);
     
                 // Move the new row element to the correct position within the inventory table.
-                const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableBody.querySelectorAll("tr"), "daysTilExpiration", row);
-                const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
+                const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(inventoryTable.tableBodyElement.querySelectorAll("tr"), "daysTilExpiration", row);
+                const itemNodeToPreceed = inventoryTable.tableBodyElement.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
     
-                tableBody.insertBefore(row, itemNodeToPreceed);
+                inventoryTable.tableBodyElement.insertBefore(row, itemNodeToPreceed);
                                 
                 editItemDialog.itemFormDialogElement.close();
             });
@@ -627,7 +656,7 @@ function addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, table
     editItemDialog.itemFormDialogElement.showModal();
 }
 
-function addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRows, checkboxController) {
+function addRowDeleteButtonFunctionality(row, inventoryList, inventoryTable) {
 
     const selectedItemId = row.querySelector("td input").getAttribute("value");
 
@@ -644,7 +673,7 @@ function addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRow
         deleteDataRequest("http://127.0.0.1:5000/removeSelected/singleJson", selectedItemId).then(response => {
 
             // Remove the selected items from the tableRows and inventoryList objects.
-            tableRows = removeSelectedItemsFromInventoryTable([selectedItemId], tableRows);
+            removeSelectedItemsFromInventoryTable([selectedItemId], inventoryTable.tableBodyElement.querySelectorAll("tr"));
                         
             inventoryList.forEach(item => {
 
@@ -654,11 +683,9 @@ function addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRow
                     const itemIndex = inventoryList.indexOf(item);
                     inventoryList.splice(itemIndex, 1);
                     
-                    tableRows = tableBody.querySelectorAll("tr");
-
                     // Update the checkBoxNo on the checkboxController object.
-                    checkboxController.checkBoxNo = inventoryList.length;
-                    checkboxController.checkedCheckboxCounter = 0;
+                    inventoryTable.checkboxController.checkBoxNo = inventoryList.length;
+                    inventoryTable.checkedCheckboxCounter = 0;
     
                 }
             
@@ -748,19 +775,19 @@ addEventListener("load", (event) => {
             itemFormDialog.itemFormDialogElement.close();
         });
 
-        // Add functionality to the table row edit buttons.
+        // Add functionality to the table row edit and delete buttons.
         tableRows.forEach(row => {
             
             row.querySelector("td button[name = editBtn]").addEventListener("click", (event) => {
             
-                addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, tableBody, tableManipulator);
+                addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, inventoryTable, tableManipulator);
         
             });
             
             // Configure the row remove select button.
             row.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {                    
                 
-                addRowDeleteButtonFunctionality(row, inventoryList, tableBody, tableRows, checkboxController);
+                addRowDeleteButtonFunctionality(row, inventoryList, inventoryTable);
           
             });
             
@@ -885,7 +912,7 @@ addEventListener("load", (event) => {
                         requestLastItem('http://127.0.0.1:5000/lastItemJSON').then(result => {
 
                             // Add the new item to the inventory page.
-                            populateInventoryTable(tableBody, [result], checkboxController);
+                            inventoryTable.populateInventoryTable([result]);
                             
                             
                             // Update the tableBody and inventoryList.
@@ -898,12 +925,12 @@ addEventListener("load", (event) => {
                             
                             lastItemAdded.querySelector("td button[name = editBtn]").addEventListener("click", (event) => {
                 
-                                addRowEditButtonFunctionality(lastItemAdded, inventoryList, addItemFormDialog, tableBody, tableManipulator);
+                                addRowEditButtonFunctionality(lastItemAdded, inventoryList, addItemFormDialog, inventoryTable, tableManipulator);
                             });
 
                             lastItemAdded.querySelector("td button[name = deleteBtn]").addEventListener("click", (event) => {
                 
-                                addRowDeleteButtonFunctionality(lastItemAdded, inventoryList, tableBody, tableRows, checkboxController);
+                                addRowDeleteButtonFunctionality(lastItemAdded, inventoryList, inventoryTable);
                         
                             });  
 
@@ -912,9 +939,9 @@ addEventListener("load", (event) => {
                         
                             // Move the new row element to the correct position within the inventory table.
                             const itemNodeNumberToPreceed = findProceedingRowByTargetColumn(tableRows, "daysTilExpiration", lastItemAdded);
-                            const itemNodeToPreceed = tableBody.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
+                            const itemNodeToPreceed = inventoryTable.tableBodyElement.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
 
-                            tableBody.insertBefore(lastItemAdded, itemNodeToPreceed);
+                            inventoryTable.tableBodyElement.insertBefore(lastItemAdded, itemNodeToPreceed);
                                                         
                             addItemFormDialog.itemFormDialogElement.close();
                         });
