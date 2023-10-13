@@ -1,13 +1,17 @@
 
 
 class InventoryTable {
-
-    constructor(tableBodyElement, checkboxController) {
+    tableBodyElement;
+    checkboxController;
+    tableManipulator;
+    
+    constructor(tableBodyElement, checkboxController, tableManipulator) {
         
         this.tableBodyElement = tableBodyElement;
 
         this.checkboxController = checkboxController;
-    
+        
+        this.tableManipulator = tableManipulator
     }
     
     populateInventoryTable(inventoryList) {
@@ -15,22 +19,24 @@ class InventoryTable {
 
         inventoryList.forEach(item => {
             
-            const rowItemElement = this.createTableRowElement(item)
+            const rowItemElement = this.createTableRowElement(item, inventoryList)
             
             this.tableBodyElement.appendChild(rowItemElement);
+
+            this.tableManipulator.iterateOverRows(this.tableBodyElement);
         
         });
 
     }
 
     // Can I make this private?
-    createTableRowElement(item) {
+    createTableRowElement(item, inventoryList) {
         // Take in item dictionary and construct a row element.
         let row = document.createElement("tr");
         
         const itemCheckboxTd = document.createElement("td");
-        const itemCheckbox = new tableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]}); 
-        const itemCheckboxLabel = new tableData("label", "Select", {"for": `item${item["id"]}`});       
+        const itemCheckbox = new TableData("input", "", {"type": "checkbox", "class": "form-check-input","name":`item${item["id"]}`, "id": item["id"], "value": item["id"]}); 
+        const itemCheckboxLabel = new TableData("label", "Select", {"for": `item${item["id"]}`});       
         
         
         const itemCheckboxElement = itemCheckbox.makeElement();
@@ -51,30 +57,46 @@ class InventoryTable {
         row.appendChild(itemCheckboxTd);
 
 
-        const itemName = new tableData("td", item["itemName"], {"name":"itemName"});
+        const itemName = new TableData("td", item["itemName"], {"name":"itemName"});
         row.appendChild(itemName.makeElement());
 
-        const itemBrand = new tableData("td", item["itemBrand"], {"name":"itemBrand"});
+        const itemBrand = new TableData("td", item["itemBrand"], {"name":"itemBrand"});
         row.appendChild(itemBrand.makeElement());    
         
-        const itemQuantity = new tableData("td", item["quantity"], {"name":"quantity"});
+        const itemQuantity = new TableData("td", item["quantity"], {"name":"quantity"});
         row.appendChild(itemQuantity.makeElement());    
 
-        const itemExpirationDate = new tableData("td", item["expirationDate"], {"name":"expirationDate"});
+        const itemExpirationDate = new TableData("td", item["expirationDate"], {"name":"expirationDate"});
         row.appendChild(itemExpirationDate.makeElement());   
 
-        const itemDaysTilExpiration = new tableData("td", `${item["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": item["daysTilExpiration"]});
+        const itemDaysTilExpiration = new TableData("td", `${item["daysTilExpiration"]} days`, {"name":"daysTilExpiration", "value": item["daysTilExpiration"]});
         row.appendChild(itemDaysTilExpiration.makeElement()); 
 
         const itemEditBtnTd = document.createElement("td");
-        const itemEditBtn = new tableData("button", "edit", {"name":"editBtn", "value": item["id"]});
+        const itemEditBtn = new TableData("button", "edit", {"name":"editBtn", "value": item["id"]});
         itemEditBtnTd.appendChild(itemEditBtn.makeElement());
-                
+    
+        // Add the edit button functionality.
+        itemEditBtn.tableDataElement.addEventListener("click", event=> {
+
+            addRowEditButtonFunctionality(row, inventoryList, this.inventoryTable, this.tableManipulator);
+        
+        });
+        
         row.appendChild(itemEditBtnTd);
 
         const itemDeleteBtnTd = document.createElement("td");
-        const itemDeleteBtn = new tableData("button", "delete", {"name":"deleteBtn", "value": item["id"]});
+        const itemDeleteBtn = new TableData("button", "delete", {"name":"deleteBtn", "value": item["id"]});
         itemDeleteBtnTd.appendChild(itemDeleteBtn.makeElement());
+
+        // Add the delete button functionality.
+        itemDeleteBtn.tableDataElement.addEventListener("click", event => {
+
+            addRowDeleteButtonFunctionality(row, inventoryList, this.inventoryTable)
+
+        });
+
+
         row.appendChild(itemDeleteBtnTd);
 
         return row;
@@ -94,18 +116,20 @@ class InventoryTable {
 
 class TableManipulator {
     //Takes in a table row array and iterates over each row performing functions.
-    tableRows;
+
     rowManipulatorArray;
 
-    constructor(tableRows, rowManipulatorArray) {
-        this.tableRows = tableRows;
+    constructor(rowManipulatorArray) {
+
         this.rowManipulatorArray = rowManipulatorArray;
 
     }
     
-    iterateOverRows() {
+    iterateOverRows(tableBodyElement) {
 
-        this.tableRows.forEach(row => {
+        const tableRows = tableBodyElement.querySelectorAll("tr");
+
+        tableRows.forEach(row => {
 
             this.manipulateRow(row);
 
@@ -157,7 +181,7 @@ function rowObjectCreator (row) {
 
 } 
 
-class tableData {
+class TableData {
     elementTag;
     elementdataName;
     itemAttributeDict;
@@ -194,6 +218,7 @@ class ItemFormDialog {
     unitSelect;
     expirationDate;
     itemFormDialogSubmitBtn;
+    itemFormDialogCloseEvent;
 
     constructor(itemFormDialogElement) {
         this.itemFormDialogElement = itemFormDialogElement;
@@ -204,11 +229,10 @@ class ItemFormDialog {
         this.unitSelect = itemFormDialogElement.querySelector("select[name=units]");
         this.expirationDate = itemFormDialogElement.querySelector("input[name=expirationDate]");  
         this.itemFormDialogSubmitBtn = "";     
-
     }
 
     createDialogFormSubmitBtn(innerHtmlString) {
-        // Create the dialog form submit button
+        // Create the dialog form submit button.
         this.itemFormDialogSubmitBtn = document.createElement("button");
         this.itemFormDialogSubmitBtn.setAttribute("type","submit");
         this.itemFormDialogSubmitBtn.innerHTML = innerHtmlString;
@@ -243,7 +267,12 @@ class ItemFormDialog {
         this.expirationDate.value= "";
     
     }
+    itemDialogClose(itemcloseEvent) {
 
+        this.itemFormDialogElement.addEventListener("close", event => {
+
+        });
+    }
 }
 
 function expirationHandlerFactory(expiredActionArray, expirationWarningActionArray) {
@@ -398,13 +427,13 @@ async function requestInventoryList() {
 
 }
 
-function populateRemoveSelectedDialog(tableRows, removeSelectedDialog, inventoryList) {
+function populateRemoveSelectedDialog(inventoryTable, removeSelectedDialog, inventoryList) {
     
     let selectedRowIds = [];
 
     let removeSelectedDialogTable =  removeSelectedDialog.querySelector("tbody");
 
-    tableRows.forEach(row => {
+    inventoryTable.tableBodyElement.querySelectorAll("tr").forEach(row => {
         
         if (row.querySelector("input").checked == true) {
             
@@ -427,16 +456,16 @@ function createRemoveDialogTrElement(rowElement,  inventoryList) {
 
     let removeSelectedDialogRow = document.createElement("tr");
     
-    const itemName = new tableData("td", rowItemData["itemName"], {"name":"itemName"});
+    const itemName = new TableData("td", rowItemData["itemName"], {"name":"itemName"});
     removeSelectedDialogRow.appendChild(itemName.makeElement());
     
-    const itemQuantity = new tableData("td", rowItemData["quantity"], {"name":"quantity"});
+    const itemQuantity = new TableData("td", rowItemData["quantity"], {"name":"quantity"});
     removeSelectedDialogRow.appendChild(itemQuantity.makeElement());    
 
-    const itemExpirationDate = new tableData("td", rowItemData["expirationDate"], {"name":"expirationDate"});
+    const itemExpirationDate = new TableData("td", rowItemData["expirationDate"], {"name":"expirationDate"});
     removeSelectedDialogRow.appendChild(itemExpirationDate.makeElement()); 
 
-    const itemDaysTilExpiration = new tableData("td", rowElement.querySelector("td[name= daysTilExpiration]").innerHTML, {"name":"daysTilExpiration", "value": rowItemData["daysTilExpiration"]});
+    const itemDaysTilExpiration = new TableData("td", rowElement.querySelector("td[name= daysTilExpiration]").innerHTML, {"name":"daysTilExpiration", "value": rowItemData["daysTilExpiration"]});
     removeSelectedDialogRow.appendChild(itemDaysTilExpiration.makeElement()); 
 
     return removeSelectedDialogRow;
@@ -570,14 +599,49 @@ function getCurrentItemData(rowElement, inventoryList) {
     return currentRowData;
 }
 
-function addRowEditButtonFunctionality(row, inventoryList, itemFormDialog, inventoryTable, tableManipulator) {
-   
+function orderByKey(array, key) {
+    // Bubble sort an array of dictionaries using a specific key.
+    let sorted = false;
+
+        while(sorted == false) {
+
+            let switches = 0;
+            
+            for( let i = 0; i < (array.length - 1); i++) {
+                console.log(array[0]);
+                console.log(array[0 + 1]);
+                if( array[i][`${key}`] > array[i + 1][`${key}`]) {
+                    
+                    const currentItemCopy = array[i];
+                    
+                    array[i] = array[i + 1];
+
+                    array[i + 1] = currentItemCopy;
+
+                    switches++;
+                }
+            }
+            console.log(array);
+            if( switches == 0) {
+
+                sorted = true;
+            }
+
+        }
+
+    return array;
+}
+
+function addRowEditButtonFunctionality(row, inventoryList, inventoryTable, tableManipulator) {
+    
     // Select the row in the inventory list.
     const currentRowData = getCurrentItemData(row, inventoryList);
 
-    // Create the edit item Dialog
-    const editItemDialog = itemFormDialog;
+    // Retrieve the itemFormDialog element.
+    const editItemDialogElement = document.getElementById("itemFormDialog");
 
+    // Create the itemFormDialog object.
+    editItemDialog = new ItemFormDialog(editItemDialogElement);
     
     // Fill the edit item dialog form with the items data.
     editItemDialog.populateFormData(currentRowData);
@@ -678,11 +742,12 @@ function addRowDeleteButtonFunctionality(row, inventoryList, inventoryTable) {
             inventoryList.forEach(item => {
 
                 if (item["id"] == selectedItemId) {                      
-                
+
                     // Debug item not being removed from inventoryList!!!!!!
+                    console.log(inventoryList);
                     const itemIndex = inventoryList.indexOf(item);
                     inventoryList.splice(itemIndex, 1);
-                    
+                    console.log(inventoryList);
                     // Update the checkBoxNo on the checkboxController object.
                     inventoryTable.checkboxController.checkBoxNo = inventoryList.length;
                     inventoryTable.checkedCheckboxCounter = 0;
@@ -710,7 +775,7 @@ addEventListener("load", (event) => {
             request[key] = response[key];
         })
 
-        const inventoryList = request["inventoryList"];
+        let inventoryList = request["inventoryList"];
 
         // Create the event listener for when the master select box is ticked.
         const masterCheckbox = document.querySelector("#masterSelectBox");
@@ -727,13 +792,8 @@ addEventListener("load", (event) => {
 
         let tableBody = document.getElementById("inventorytbody");
         
-        const inventoryTable = new InventoryTable(tableBody, checkboxController);
-
-        inventoryTable.populateInventoryTable(inventoryList);
-
         var permission = Notification.permission;
 
-        let tableRows = inventoryTable.tableBodyElement.querySelectorAll("tr");
         
         // Initialise the arrays for functions perform actions based upon the item expiration date.
         let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
@@ -775,6 +835,7 @@ addEventListener("load", (event) => {
             itemFormDialog.itemFormDialogElement.close();
         });
 
+        /*
         // Add functionality to the table row edit and delete buttons.
         tableRows.forEach(row => {
             
@@ -792,22 +853,26 @@ addEventListener("load", (event) => {
             });
             
         });
-
+        */
         const expirationHandler = expirationHandlerFactory(expiredActionArray, expirationWarningActionArray);
         
         rowManipulatorArray.push(expirationHandler);
 
-        const tableManipulator= new TableManipulator(tableRows, rowManipulatorArray);
+        const tableManipulator= new TableManipulator(rowManipulatorArray);
+        
+        // Initialise the instance of the inventoryTable
+        const inventoryTable = new InventoryTable(tableBody, checkboxController, tableManipulator);
 
-        tableManipulator.iterateOverRows();
-     
+        // Populate the inventoryTable
+        inventoryTable.populateInventoryTable(inventoryList);
+
         // Store the Rmo
         const removeSelectedDialogBtn = document.getElementById("removeSelectedDialogBtn");
         
         // "Show the dialog" button opens the <dialog> modally.
         removeSelectedDialogBtn.addEventListener("click", (e) => {
             
-            populateRemoveSelectedDialog(tableRows, removeSelectedDialog, inventoryList);
+            populateRemoveSelectedDialog(inventoryTable, removeSelectedDialog, inventoryList);
             
             // Add the removeSelected dialog "Confirm" button.
             const removeSelectedDialogConfirmBtn = document.createElement("button");
@@ -875,7 +940,7 @@ addEventListener("load", (event) => {
         itemFormDialog.itemFormDialogElement.addEventListener("close", event => {
             console.log("itemDialog closure triggered.")
             itemFormDialog.clearForm();
-            itemFormDialog.itemFormDialogSubmitBtn.remove();
+            itemFormDialog.itemFormDialogElement.querySelector("div button[type=submit]").remove();
         });
 
         // Code block for Add item feature.
@@ -911,6 +976,23 @@ addEventListener("load", (event) => {
                         // Request the last item added to the inventory table.
                         requestLastItem('http://127.0.0.1:5000/lastItemJSON').then(result => {
 
+                            // Clear the inventoryTable.
+                            inventoryTable.clearTable();
+
+                            //Add the new item to the inventoryList
+                            inventoryList.push(result);
+
+                            //Sort the inventorylist
+                            inventoryList = orderByKey(inventoryList, "daysTilExpiration")
+
+                            inventoryTable.checkboxController.reset();
+
+                            inventoryTable.populateInventoryTable(inventoryList);
+
+                            tableManipulator.iterateOverRows(inventoryTable.tableBodyElement);
+                            
+                            
+                            /*
                             // Add the new item to the inventory page.
                             inventoryTable.populateInventoryTable([result]);
                             
@@ -942,7 +1024,7 @@ addEventListener("load", (event) => {
                             const itemNodeToPreceed = inventoryTable.tableBodyElement.querySelector(`tr:nth-of-type(${itemNodeNumberToPreceed})`);
 
                             inventoryTable.tableBodyElement.insertBefore(lastItemAdded, itemNodeToPreceed);
-                                                        
+                            */                  
                             addItemFormDialog.itemFormDialogElement.close();
                         });
 
