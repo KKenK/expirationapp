@@ -256,25 +256,37 @@ function addDangerClassName(tableRowObject) {
     tableRowObject.setElementAttributes({"class":"table-danger"});
 
 }
-class InventoryTable {
-    // A class modelling a table containing the user's inventory.
-    tableBodyElement;
-    tableManipulator;
-    checkboxController;
 
-    constructor(checkboxController, tableManipulator) {
-        this.tableBodyElement = document.getElementById("inventorytbody");
-        this.tableManipulator = tableManipulator;
-        this.checkboxController = checkboxController;
-        
-    }
-
+class TableController {
+    
     populateTable(inventoryList) {
         // Populate the inventoryTableBodyElement using an array of dictionaries.
         inventoryList.forEach(inventoryItem => {
                                     
                 this.tableBodyElement.appendChild(this.makeRow(inventoryItem));
         });
+    }
+
+    clearTable() {
+        // Remove all table row elements from the inventoryTableBodyElement and reset the checkboxController.
+        this.inventoryTableBodyElement.querySelectorAll("tr").forEach(tableRowElement => {
+            tableRowElement.remove();
+        });
+    }
+}
+
+class InventoryTableController extends TableController {
+    // A class modelling a table containing the user's inventory.
+    tableBodyElement;
+    tableManipulator;
+    checkboxController;
+
+    constructor(checkboxController, tableManipulator) {
+        super();
+        this.tableBodyElement = document.getElementById("inventorytbody");
+        this.tableManipulator = tableManipulator;
+        this.checkboxController = checkboxController;
+        
     }
 
     makeRow(inventoryItem) {
@@ -362,14 +374,6 @@ class InventoryTable {
         return tableRowElement.getElement();
     }
 
-    clearTable() {
-        // Remove all table row elements from the inventoryTableBodyElement and reset the checkboxController.
-        this.inventoryTableBodyElement.querySelectorAll("tr").forEach(tableRowElement => {
-            tableRowElement.remove();
-        });
-        
-        this.checkboxController.reset()
-    }
 }
 
 function addRowEditButtonFunctionality() {
@@ -425,7 +429,7 @@ addEventListener("load", (event) => {
         const tableManipulator= new TableManipulator(rowManipulatorArray);
         
         // Initialise the instance of the inventoryTable
-        const inventoryTable = new InventoryTable(checkboxController, tableManipulator);
+        const inventoryTable = new InventoryTableController(checkboxController, tableManipulator);
 
         inventoryTable.populateTable(inventoryList);
         })
