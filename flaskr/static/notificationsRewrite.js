@@ -130,6 +130,9 @@ class ButtonTableDataCell extends ElementRepr {
     }
     
 }
+class RemoveSelectedButton extends ButtonTableDataCell {
+    element = document.getElementById("removeSelectedDialogBtn");
+}
 
 class InventoryTableElement {
     // Class representing the inventory
@@ -402,6 +405,46 @@ class InventoryTableController extends TableController {
         return tableRowElement.getElement();
     }
 
+}
+
+class RemoveItemDialogController extends TableController {
+    tableBodyElement;
+    
+    constructor() {
+        super();
+        this.tableBodyElement = document.getElementById("removeSelectedTableBody");      
+    }
+    
+    makeRow(selectedItems){
+        // Create an inventoryTable row using the data from a dictionary containing an itemId, itemName, itemBrand, quantity, expirationDate and daysTilExpiration key:values.
+        const tableRowElement = new TableRowElement();
+
+        const itemName = new TableDataCellElement();
+        itemName.setTextContents(selectedItems["itemName"]);
+        itemName.setElementAttributes({"name":"itemName"});
+
+        tableRowElement.appendSubElements([itemName.getElement()]);
+        
+        const itemQuantity = new TableDataCellElement();
+        itemQuantity.setTextContents(selectedItems["quantity"]);
+        itemQuantity.setElementAttributes({"name":"quantity"});
+
+        tableRowElement.appendSubElements([itemQuantity.getElement()]);    
+
+        const itemExpirationDate = new TableDataCellElement();
+        itemExpirationDate.setTextContents(inventoryItem["expirationDate"]);
+        itemExpirationDate.setElementAttributes({"name":"expirationDate"});
+
+        tableRowElement.appendSubElements([itemExpirationDate.getElement()]);   
+
+        const itemDaysTilExpiration = new TableDataCellElement();
+        itemDaysTilExpiration.setTextContents(`${inventoryItem["daysTilExpiration"]} days`);
+        itemDaysTilExpiration.setElementAttributes( {"name":"daysTilExpiration", "value": inventoryItem["daysTilExpiration"]});
+
+        tableRowElement.appendSubElements([itemDaysTilExpiration.getElement()]); 
+        
+        return tableRowElement.getElement();
+    }
 }
 
 function addRowEditButtonFunctionality() {
