@@ -65,25 +65,26 @@ class CheckboxTableData extends ElementRepr {
         this.element.setAttribute("type", "checkbox");
     };
 
-    addChangeEventListener(response, responseArgument) {
+    addChangeEventListener(response, checkbox) {
         // Add the event that should occur when the checkbox is toggled.
         this.element.addEventListener("change", event => {
-            response(responseArgument); 
+            response(checkbox.getElement().checked); 
         });
     }
-    getCheckedState(){
+    getCheckedState() {
         // Return a boolean value for the checkboxes current state.
         return this.element.checked
     }
 }
 
-class MasterCheckbox extends ElementRepr {
+class MasterCheckboxRepr extends ElementRepr {
     // A class for representing the checkbox that can toggle all of the row checkboxes.
     element;
 
-    constructor(masterCheckbox) {
+    constructor() {
         super();
-        this.element = masterCheckbox;
+        this.element = document.createElement("input");
+        this.setElementAttributes({"type": "checkbox", "class": "form-check-input", "id":"masterChecktbox"});
     }
 
     addChangeEventListener(response) {
@@ -92,6 +93,32 @@ class MasterCheckbox extends ElementRepr {
             response(); 
         });
     }
+}
+
+function masterCheckboxFactory(masterCheckboxTh) {
+    // Replace the pre-existing HTML element.
+
+    var masterCheckboxThChildren = masterCheckboxTh.children;
+
+    Array.from(masterCheckboxThChildren).forEach(element => {
+        element.remove();
+    })
+
+    const masterCheckbox = new MasterCheckboxRepr();
+
+    const masterCheckboxLabel = new ElementRepr();
+
+    masterCheckboxTh.appendChild(masterCheckbox.getElement());
+
+    masterCheckboxLabel.makeElement("label");
+
+    masterCheckboxLabel.setElementAttributes({"for":"masterCheckbox"});
+
+    masterCheckboxLabel.setTextContents("Select");
+
+    masterCheckboxTh.appendChild(masterCheckboxLabel.getElement());
+
+    return masterCheckbox;
 }
 
 class ButtonTableDataCell extends ElementRepr {
@@ -168,25 +195,26 @@ class CheckboxController {
 
     updateMasterCheckboxState (checkboxCheckedValue) {
         // Update the master checkbox state depeending on whether table row checkboxes are manually checked/unchecked.
+
         if (checkboxCheckedValue == true) {
             this.checkedCheckboxCounter++;
-            this.masterCheckBoxElement.indeterminate = true;   
+            this.masterCheckbox.getElement().indeterminate = true;   
         
         } else if (checkboxCheckedValue == false) {
             this.checkedCheckboxCounter--;
         };
 
         if (checkboxCheckedValue == false && this.checkedCheckboxCounter != 0) {
-            this.masterCheckBoxElement.indeterminate = true;
-            this.masterCheckBoxElement.checked = false;
+            this.masterCheckbox.getElement().indeterminate = true;
+            this.masterCheckbox.getElement().checked = false;
         
         } else if (this.checkedCheckboxCounter == this.checkBoxNo) {
-            this.masterCheckBoxElement.indeterminate = false;
-            this.masterCheckBoxElement.checked = true;
+            this.masterCheckbox.getElement().indeterminate = false;
+            this.masterCheckbox.getElement().checked = true;
         
         } else if (this.checkedCheckboxCounter == 0) {
-            this.masterCheckBoxElement.indeterminate = false;
-            this.masterCheckBoxElement.checked = false;
+            this.masterCheckbox.getElement().indeterminate = false;
+            this.masterCheckbox.getElement().checked = false;
         };
     
     }
@@ -307,7 +335,7 @@ class InventoryTableController extends TableController {
         this.checkboxController.itemCheckboxeArray.push(checkbox.getElement());
 
         // Add event listener to checkbox element to trigger masterSelectBox's indeterminate state
-        checkbox.addChangeEventListener(this.checkboxController.updateMasterCheckboxState, checkbox.getElement().checked);
+        checkbox.addChangeEventListener(this.checkboxController.updateMasterCheckboxState, checkbox);
         
         checkboxTdDataCell.appendSubElements([checkbox.getElement(), checkboxLabel.getElement()]);
         tableRowElement.appendSubElements([checkboxTdDataCell.getElement()]);
@@ -409,7 +437,7 @@ addEventListener("load", (event) => {
         let inventoryList = request["inventoryList"];
 
         // Create the event listener for when the master select box is ticked.
-        const masterCheckbox = new MasterCheckbox(document.getElementById("masterSelectBox"));
+        const masterCheckbox = masterCheckboxFactory(document.getElementById("masterCheckboxTh"));
 
         const checkboxController = new CheckboxController(masterCheckbox);
         
