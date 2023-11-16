@@ -75,6 +75,7 @@ class CheckboxTableData extends ElementRepr {
         return this.element.checked
     }
     updateCheckedState(state) {
+        // Update the checkbox's checked property.
         this.element.checked = state;
     }
 
@@ -89,16 +90,18 @@ class MasterCheckboxElementRepr extends CheckboxTableData {
     }
     
     updateIntermediateState(state) {
+        // Update the checkbox's intermediate property.
         this.element.indeterminate = state;
     }
 
 }
 
 class MasterCheckboxThRepr extends TableElement{
+    // A class for representing the masterCheckbox table header to contain the masterCheckbox element.
     masterCheckbox;
 
     constructor(masterCheckboxTh) {
-        // Replace the pre-existing HTML element.
+        // Construct the masterCheckbox and its corresponding label and append to the table head.
         
         super();
 
@@ -286,7 +289,7 @@ function addDangerClassName(tableRowObject) {
 }
 
 class TableController {
-    
+    // Abstract class for manipulating HTML table body elements.
     populateTable(inventoryList) {
         // Populate the inventoryTableBodyElement using an array of dictionaries.
         inventoryList.forEach(inventoryItem => {
@@ -297,7 +300,7 @@ class TableController {
 
     clearTable() {
         // Remove all table row elements from the inventoryTableBodyElement and reset the checkboxController.
-        this.inventoryTableBodyElement.querySelectorAll("tr").forEach(tableRowElement => {
+        this.tableBodyElement.querySelectorAll("tr").forEach(tableRowElement => {
             tableRowElement.remove();
         });
     }
@@ -445,15 +448,17 @@ class RemoveDialogTableController extends TableController {
         return tableRowElement.getElement();
     }
     
-    populateTableAndShowDialog() {
+    populateTableAndShowDialog(selectedItemList) {
         // Populate the RemoveItemDialog Table and show the dialog
         this.populateTable(selectedItemList);
 
-        this.removeItemDialogElementRepr.openDialog();
+        this.removeItemDialogElementRepr.showDialog();
 
     }
 
     clearTableAndHideDialog() {
+
+        this.clearTable()
 
         this.removeItemDialogElementRepr.hideDialog();
     }
@@ -462,6 +467,10 @@ class RemoveDialogTableController extends TableController {
 
 class RemoveItemDialogElementRepr extends ElementRepr {
     element = document.getElementById("removeSelectedDialog");
+
+    constructor() {
+        super();
+    }
 
     showDialog() {
         this.element.showModal();
@@ -479,16 +488,49 @@ class RemoveItemController {
 
     constructor(removeDialogTableController) {
         this.removeDialogTableController = removeDialogTableController;
+        
+        document.getElementById("closeRemoveSelectedDialogBtn").addEventListener("click", event =>{
+            this.removeDialogTableController.clearTableAndHideDialog()
+        });
     }
 
-    openDialog() {
-        this.removeDialogTableController.populateTableAndShowDialog();
+    openDialog(inventoryList) {
+        // Get list of the items selected, then populate and open the dialog.
+        const selectedItemList = this.getSelectedItems(inventoryList);
+
+        this.removeDialogTableController.populateTableAndShowDialog(selectedItemList);
     }
 
     closeDialog() {
+
         this.removeDialogTableController.clearTableAndHideDialog();
     }
+    getSelectedItems(inventoryList) {
+        // Collected the selected row ids and store the corresponding inventory item in a dictionary.
+        let selectedItemList = [];
 
+        const inventoryTableCheckboxArray = document.querySelectorAll("#inventorytbody tr td input")
+        
+        // Loop through each checkbox and check the value of its checked property.
+        inventoryTableCheckboxArray.forEach(checkbox => {
+            
+            if (checkbox.checked == true) {
+                // If its checked value is true then loop through the inventoryList and store the corresponding dictionary in the selectedItemList.
+                inventoryList.forEach(item => {
+
+                    if (checkbox.value == item['id']) {                      
+                        
+                        selectedItemList.push(item);
+                    }
+
+                });
+
+            }
+        });
+
+        return selectedItemList;
+
+    }
 }
 
 function addRowEditButtonFunctionality() {
@@ -562,5 +604,17 @@ addEventListener("load", (event) => {
         const inventoryTable = new InventoryTableController(checkboxController, tableManipulator);
 
         inventoryTable.populateTable(inventoryList);
-        })
-    })
+
+        const removeSelectedBtn = document.getElementById("removeSelectedDialogBtn");
+
+        removeSelectedBtn.addEventListener("click", event => {
+
+            const removeItemDialogElementRepr = new RemoveItemDialogElementRepr()
+            const removeDialogTableController = new RemoveDialogTableController(removeItemDialogElementRepr)
+            const removeItemController = new RemoveItemController(removeDialogTableController)
+
+            removeItemController.openDialog(inventoryList);
+        });
+
+    });
+})
