@@ -137,21 +137,21 @@ class ButtonTableDataCell extends ElementRepr {
 class InventoryTableElement {
     // Class representing the inventory
     tableBodyElement;
-    checkboxController;
+    checkboxRelationshipController;
     tableManipulator;
 
-    constructor(checkboxController, tableManipulator) {
+    constructor(checkboxRelationshipController, tableManipulator) {
                 
         this.tableBodyElement = document.getElementById("inventorytbody");
 
-        this.checkboxController = checkboxController;
+        this.checkboxRelationshipController = checkboxRelationshipController;
         
         this.tableManipulator = tableManipulator
 
     }
 }
 
-class CheckboxController {
+class CheckboxRelationshipController {
     // Object for managing the interactions between the masterCheckbox object and tableRow checkbox elements.
     masterCheckbox;
     itemCheckboxeArray;
@@ -169,7 +169,7 @@ class CheckboxController {
     }
     
     reset() {
-        // Reset the state of the CheckboxController attributes when it was initialised.
+        // Reset the state of the CheckboxRelationshipController attributes when it was initialised.
         this.checkBoxNo = 0;
         this.itemCheckboxeArray = [];
         this.checkedCheckboxCounter = 0;
@@ -299,7 +299,7 @@ class TableController {
     }
 
     clearTable() {
-        // Remove all table row elements from the inventoryTableBodyElement and reset the checkboxController.
+        // Remove all table row elements from the inventoryTableBodyElement and reset the checkboxRelationshipController.
         this.tableBodyElement.querySelectorAll("tr").forEach(tableRowElement => {
             tableRowElement.remove();
         });
@@ -310,13 +310,13 @@ class InventoryTableController extends TableController {
     // A class modelling a table containing the user's inventory.
     tableBodyElement;
     tableManipulator;
-    checkboxController;
+    checkboxRelationshipController;
 
-    constructor(checkboxController, tableManipulator) {
+    constructor(checkboxRelationshipController, tableManipulator) {
         super();
         this.tableBodyElement = document.getElementById("inventorytbody");
         this.tableManipulator = tableManipulator;
-        this.checkboxController = checkboxController;
+        this.checkboxRelationshipController = checkboxRelationshipController;
         
     }
 
@@ -334,11 +334,11 @@ class InventoryTableController extends TableController {
         checkboxLabel.setTextContents("Select");
         checkboxLabel.setElementAttributes({"for": `item${inventoryItem["id"]}`});
         
-        this.checkboxController.checkBoxNo++;
-        this.checkboxController.itemCheckboxeArray.push(checkbox);
+        this.checkboxRelationshipController.checkBoxNo++;
+        this.checkboxRelationshipController.itemCheckboxeArray.push(checkbox);
 
         // Add event listener to checkbox element to trigger masterSelectBox's indeterminate state
-        checkbox.addChangeEventListener(this.checkboxController.updateMasterCheckboxState);
+        checkbox.addChangeEventListener(this.checkboxRelationshipController.updateMasterCheckboxState);
         
         checkboxTdDataCell.appendSubElements([checkbox.getElement(), checkboxLabel.getElement()]);
         tableRowElement.appendSubElements([checkboxTdDataCell.getElement()]);
@@ -465,11 +465,11 @@ class RemoveDialogTableController extends TableController {
 
 }
 
-class RemoveItemDialogElementRepr extends ElementRepr {
-    element = document.getElementById("removeSelectedDialog");
-
+class DialogElementRepr extends ElementRepr {
+    
     constructor() {
         super();
+
     }
 
     showDialog() {
@@ -481,33 +481,67 @@ class RemoveItemDialogElementRepr extends ElementRepr {
     }
 }
 
-class RemoveItemController {
-    deleteSelectedBtnRepr = document.getElementById("removeSelectedDialogBtn");
-    confirmDeletionButtonRepr;
-    removeDialogTableController;
+class RemoveItemDialogElementRepr extends DialogElementRepr {
+    element;
+    confirmRemoveSelectedDialogBtn;
+    closeRemoveSelectedDialogBtn;
 
-    constructor(removeDialogTableController) {
-        this.removeDialogTableController = removeDialogTableController;
-        
-        document.getElementById("closeRemoveSelectedDialogBtn").addEventListener("click", event =>{
-            this.removeDialogTableController.clearTableAndHideDialog()
-        });
+    constructor() {
+        super();
+        this.element = document.getElementById("removeSelectedDialog");
+        this.closeRemoveSelectedDialogBtn = document.getElementById("closeRemoveSelectedDialogBtn");
+        this.confirmRemoveSelectedDialogBtn = document.getElementById("confirmRemoveSelectedDialogBtn");
     }
 
-    openDialog(inventoryList) {
-        // Get list of the items selected, then populate and open the dialog.
-        const selectedItemList = this.getSelectedItems(inventoryList);
+    addConfirmRemoveEventListener(removeItems) {
+        this.confirmRemoveSelectedDialogBtn.addEventListener("click", removeItems)
+    }
 
-        this.removeDialogTableController.populateTableAndShowDialog(selectedItemList);
+    addCancelRemoveEventListener(closeDialog) {
+        this.closeRemoveSelectedDialogBtn.addEventListener("click", closeDialog)
+    }
+
+    onClose(closeDialog, removeItems) {
+        this.element.addEventListener("close", event=> {
+            this.closeRemoveSelectedDialogBtn.removeEventListener("click", closeDialog);
+            this.confirmRemoveSelectedDialogBtn.removeEventListener("click", removeItems);
+        });
+    }
+}
+
+class RemoveItemController {
+    removeDialogTableController;
+    selectedItemArray;
+
+    constructor(removeDialogTableController, inventoryList) {
+        this.removeDialogTableController = removeDialogTableController;
+        
+        this.selectedItemArray = this.getSelectedItems(inventoryList);
+
+        this.removeItems = this.removeItems.bind(this);
+        this.closeDialog = this.closeDialog.bind(this);
+
+        // Pass in the functions to be called when the dialog control buttons are clicked.
+        this.removeDialogTableController.removeItemDialogElementRepr.addCancelRemoveEventListener(this.closeDialog);
+        this.removeDialogTableController.removeItemDialogElementRepr.addConfirmRemoveEventListener(this.removeItems);       
+        
+        // Add the eventListener to be called when the dialogElement is closed.
+        this.removeDialogTableController.removeItemDialogElementRepr.onClose(this.closeDialog, this.removeItems);
+    }
+
+    openDialog() {
+        // Get list of the items selected, then populate and open the dialog.
+        this.removeDialogTableController.populateTableAndShowDialog(this.selectedItemArray);
     }
 
     closeDialog() {
-
+        // Renmove the removeDialogControl button eventListeners and close the dialog.
         this.removeDialogTableController.clearTableAndHideDialog();
     }
+
     getSelectedItems(inventoryList) {
         // Collected the selected row ids and store the corresponding inventory item in a dictionary.
-        let selectedItemList = [];
+        const selectedItemList = [];
 
         const inventoryTableCheckboxArray = document.querySelectorAll("#inventorytbody tr td input")
         
@@ -530,6 +564,19 @@ class RemoveItemController {
 
         return selectedItemList;
 
+    }
+
+    removeItems() {
+
+        const selectedItemIdList = []
+
+        this.selectedItemArray.forEach(item => {
+            selectedItemIdList.push(item["id"]);
+        });
+        
+        deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
+            this.closeDialog();
+        });
     }
 }
 
@@ -554,6 +601,27 @@ async function requestInventoryList() {
 
 }
 
+async function deleteDataRequest(route, data) {
+    // Send a DELETE fetch request to the application.
+    try {
+        const response = await fetch(route, {
+               
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+        });
+
+        const result = await response.json();
+        console.log("Deletion successful:", result);
+    
+    } catch (error) {
+        console.error("Error:", error);
+
+        }
+}  
+
 addEventListener("load", (event) => {
     
     const request = {};
@@ -567,7 +635,7 @@ addEventListener("load", (event) => {
         
         let masterCheckboxTh;
         
-        let checkboxController;
+        let checkboxRelationshipController;
 
         // Create the event listener for when the master select box is ticked.
         if(document.getElementById("masterCheckboxTh") != undefined) {
@@ -582,9 +650,9 @@ addEventListener("load", (event) => {
             
             masterCheckboxTh = new MasterCheckboxThRepr(masterCheckboxTh);
 
-            checkboxController = new CheckboxController(masterCheckboxTh.masterCheckbox);
+            checkboxRelationshipController = new CheckboxRelationshipController(masterCheckboxTh.masterCheckbox);
             
-            masterCheckboxTh.masterCheckbox.addChangeEventListener(checkboxController.masterCheckboxToggle);
+            masterCheckboxTh.masterCheckbox.addChangeEventListener(checkboxRelationshipController.masterCheckboxToggle);
         }
 
         // Initialise the arrays for functions perform actions based upon the item expiration date.
@@ -601,19 +669,19 @@ addEventListener("load", (event) => {
         const tableManipulator= new TableManipulator(rowManipulatorArray);
         
         // Initialise the instance of the inventoryTable
-        const inventoryTable = new InventoryTableController(checkboxController, tableManipulator);
+        const inventoryTable = new InventoryTableController(checkboxRelationshipController, tableManipulator);
 
         inventoryTable.populateTable(inventoryList);
 
         const removeSelectedBtn = document.getElementById("removeSelectedDialogBtn");
 
         removeSelectedBtn.addEventListener("click", event => {
-
+            // Eventlistener for the remove selected item functionality.
             const removeItemDialogElementRepr = new RemoveItemDialogElementRepr()
             const removeDialogTableController = new RemoveDialogTableController(removeItemDialogElementRepr)
-            const removeItemController = new RemoveItemController(removeDialogTableController)
+            const removeItemController = new RemoveItemController(removeDialogTableController, inventoryList)
 
-            removeItemController.openDialog(inventoryList);
+            removeItemController.openDialog();
         });
 
     });
