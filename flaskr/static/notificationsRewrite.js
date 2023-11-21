@@ -408,6 +408,7 @@ class InventoryTableController extends TableController {
 }
 
 class RemoveDialogTableController extends TableController {
+    // A class for managing the removeDialog's table element.
     tableBodyElement;
     removeItemDialogElementRepr;
 
@@ -457,7 +458,7 @@ class RemoveDialogTableController extends TableController {
     }
 
     clearTableAndHideDialog() {
-
+        // Clear the table dialog's table and hide the dialog element.
         this.clearTable()
 
         this.removeItemDialogElementRepr.hideDialog();
@@ -482,6 +483,7 @@ class DialogElementRepr extends ElementRepr {
 }
 
 class RemoveItemDialogElementRepr extends DialogElementRepr {
+    // A class representing the removeItemDialog HTML element.
     element;
     confirmRemoveSelectedDialogBtn;
     closeRemoveSelectedDialogBtn;
@@ -510,6 +512,7 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
 }
 
 class RemoveItemController {
+    // A class for removing items from the user's inventory and managing the other classes required to perform this.
     removeDialogTableController;
     selectedItemArray;
 
@@ -567,7 +570,7 @@ class RemoveItemController {
     }
 
     removeItems() {
-
+        // Send a delete fetch request to the application.
         const selectedItemIdList = []
 
         this.selectedItemArray.forEach(item => {
@@ -577,6 +580,114 @@ class RemoveItemController {
         deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
             this.closeDialog();
         });
+    }
+}
+
+class AddItemController {
+    // // A class for adding items from the user's inventory and managing the other classes required to perform this.
+    itemFormDialogElementRepr;
+
+    constructor(itemFormDialogElementRepr) {
+
+            this.itemFormDialogElementRepr= itemFormDialogElementRepr;
+            
+            this.addItem = this.addItem.bind(this);
+            this.closeDialog = this.closeDialog.bind(this);
+
+            this.itemFormDialogElementRepr.addReturnEvenetListener(this.closeDialog);
+            // Should this submit event be on the Form class????
+            this.itemFormDialogElementRepr.itemFormElementRepr.addSubmitEventListener(this.addItem);
+            
+            // Add the addEventListener to that should occur when the dialog closes.
+            this.itemFormDialogElementRepr.addOnCloseEventListener(this.closeDialog, this.addItem);
+    }
+
+    openDialog() {
+        // Call the showDialog method on the composited dialog to make the dialog visible to the user. 
+        this.itemFormDialogElementRepr.showDialog();
+    }
+
+    closeDialog() {
+        // Call the hideDialog method on the composited dialog to hide and clear the dialog.
+        this.itemFormDialogElementRepr.hideDialog()
+    }
+
+    addItem(submitEvent) {
+            
+        // Prevent the form from submitting.
+        submitEvent.preventDefault();
+        
+        // Get the form data in an object.
+        const itemFormDialogFormElementData = this.itemFormDialogElementRepr.itemFormElementRepr.getFormData();
+
+        // Convert the FormData object to a JavaScript object which can be converted to a json object
+        const  addItemJsObject = Object.fromEntries(itemFormDialogFormElementData);
+
+        // Send the data to the server.
+        itemPostRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject, "Item addition successful: ").then(response => {
+            this.closeDialog();
+        });          
+                
+    }
+   
+}
+
+class ItemFormDialogElementRepr {
+    element = document.getElementById("itemFormDialog");
+    itemFormElementRepr;
+    itemFormDialogReturnBtn;
+
+    constructor(itemFormElementRepr) {
+        this.itemFormElementRepr = itemFormElementRepr;
+        this.itemFormDialogReturnBtn = document.getElementById("itemFormDialogReturnBtn");
+
+    }
+
+    showDialog() {
+        // Show the dialog element to the user.
+        this.element.showModal();
+    }
+
+    hideDialog() {
+        this.element.close();
+    }
+
+    addOnCloseEventListener(closeDialog, addItem) {
+        this.element.addEventListener("close", event=> {
+            this.itemFormDialogReturnBtn.removeEventListener("click", closeDialog);
+            this.itemFormElementRepr.removeSubmitEventListener(addItem);
+        });
+    }
+
+    addReturnEvenetListener(returnEvent) {
+        this.itemFormDialogReturnBtn.addEventListener("click", returnEvent)
+    }
+}
+
+class ItemFormElementRepr {
+    element = document.getElementById("itemForm");
+
+    
+    constructor () {
+
+        this.itemFormDialogReturnBtn= document.getElementById("itemFormDialogReturnBtn");
+    }
+
+    addSubmitEventListener(addItemFunction) {
+        this.element.addEventListener('submit', addItemFunction);
+
+    }
+
+    removeSubmitEventListener(addItemFunction) {
+        // Remove the eventListener associated with the form sunbmission
+        this.element.removeEventListener("submit", addItemFunction);           
+    }
+
+    getFormData() {
+        // Collect the form data in an object.
+        const formData = new FormData(this.element);
+
+        return formData;
     }
 }
 
@@ -621,6 +732,26 @@ async function deleteDataRequest(route, data) {
 
         }
 }  
+
+async function itemPostRequest(route, data, consoleMsg) {
+
+    try {
+        const response = await fetch(route, {           
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data),
+        });
+
+        const result = await response.json();
+        console.log(consoleMsg, result);
+
+        } catch (error) {
+            console.error("Error:", error);
+        }
+
+}
 
 addEventListener("load", (event) => {
     
@@ -682,6 +813,18 @@ addEventListener("load", (event) => {
             const removeItemController = new RemoveItemController(removeDialogTableController, inventoryList)
 
             removeItemController.openDialog();
+        });
+
+        // Add functionality to the add item button
+        const addItemBtn = document.getElementById("addItemBtn");
+
+        addItemBtn.addEventListener("click", event => {
+            
+            const itemFormElementRepr = new ItemFormElementRepr();
+            const itemFormDialogElementRepr = new ItemFormDialogElementRepr(itemFormElementRepr);
+            const addItemController = new AddItemController(itemFormDialogElementRepr);
+
+            addItemController.openDialog();
         });
 
     });
