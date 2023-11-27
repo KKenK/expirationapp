@@ -132,6 +132,10 @@ class ButtonTableDataCell extends ElementRepr {
         this.element.addEventListener("click", response);
     }
     
+    insertButtonValue() {
+        // Return the buttons value.
+        return this.element.value;
+    }
 }
 
 class InventoryTableElement {
@@ -380,7 +384,12 @@ class InventoryTableController extends TableController {
         editButton.setElementAttributes({"name":"editBtn", "value": inventoryItem["id"]})
         
         // Add the edit button functionality.      
-        editButton.addClickEventListener(addRowEditButtonFunctionality());
+        editButton.addClickEventListener(event => {
+            
+            const editFormDialogElementRepr = new EditFormDialogElementRepr(inventoryItem);
+            
+            editFormDialogElementRepr.showDialog();
+        });
 
         rowEditBtnTd.appendSubElements([editButton.getElement()]);
 
@@ -393,7 +402,9 @@ class InventoryTableController extends TableController {
         deleteButton.setElementAttributes({"name":"deleteBtn", "value": inventoryItem["id"]});
 
         // Add the delete button functionality.
-        deleteButton.addClickEventListener(addRowDeleteButtonFunctionality());
+        deleteButton.addClickEventListener(event => {
+
+        });
 
         rowDeleteBtnTd.appendSubElements([deleteButton.getElement()]);
 
@@ -510,13 +521,35 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
         });
     }
 }
+class ItemViaIdGetter {
+    // Abstract class containing the method to retrieve items via their id.
+    
+    getItemViaId(inventoryList, itemId) {
+        // Return the item dictionary containing a given id from an array of dictionaries.
+        let selectedItem; 
 
-class RemoveItemController {
+        for(let i = 0; i < inventoryList.length ; i++) {
+
+            if (inventoryList[i]['id'] == itemId) {                      
+                
+                return inventoryList[i];                
+            }
+
+        };
+
+    } 
+    
+}
+
+class RemoveItemController extends ItemViaIdGetter {
     // A class for removing items from the user's inventory and managing the other classes required to perform this.
     removeDialogTableController;
     selectedItemArray;
 
     constructor(removeDialogTableController, inventoryList) {
+        
+        super();
+
         this.removeDialogTableController = removeDialogTableController;
         
         this.selectedItemArray = this.getSelectedItems(inventoryList);
@@ -553,14 +586,7 @@ class RemoveItemController {
             
             if (checkbox.checked == true) {
                 // If its checked value is true then loop through the inventoryList and store the corresponding dictionary in the selectedItemList.
-                inventoryList.forEach(item => {
-
-                    if (checkbox.value == item['id']) {                      
-                        
-                        selectedItemList.push(item);
-                    }
-
-                });
+                selectedItemList.push(this.getItemViaId(inventoryList, checkbox.value));
 
             }
         });
@@ -595,11 +621,12 @@ class AddItemController {
             this.closeDialog = this.closeDialog.bind(this);
 
             this.itemFormDialogElementRepr.addReturnEvenetListener(this.closeDialog);
-            // Should this submit event be on the Form class????
-            this.itemFormDialogElementRepr.itemFormElementRepr.addSubmitEventListener(this.addItem);
-            
+                      
             // Add the addEventListener to that should occur when the dialog closes.
             this.itemFormDialogElementRepr.addOnCloseEventListener(this.closeDialog, this.addItem);
+
+            // Should this submit event be on the Form class????
+            this.itemFormDialogElementRepr.itemFormElementRepr.addSubmitEventListener(this.addItem);
     }
 
     openDialog() {
@@ -662,25 +689,83 @@ class ItemFormDialogElementRepr {
     addReturnEvenetListener(returnEvent) {
         this.itemFormDialogReturnBtn.addEventListener("click", returnEvent)
     }
+
 }
 
-class ItemFormElementRepr {
-    element = document.getElementById("itemForm");
+class EditFormDialogElementRepr extends ItemFormDialogElementRepr {
 
+    editFormElementRepr;
+    inventoryItem;
+    dialogConfirmBtn;
+
+    constructor(inventoryItem) {
+        
+        super();
+
+        this.editFormElementRepr = new EditFormElementRepr(inventoryItem);
+
+        this.hideDialog = this.hideDialog.bind(this);
+
+        this.itemFormDialogReturnBtn.addEventListener("click", this.hideDialog);
+        
+        this.dialogConfirmBtn = document.getElementById("submitItemFormDialogBtn");
+        
+        this.dialogConfirmBtn.innerHTML = "Edit Item";
+        
+        this.#addCloseViaSubmitEventListner();
+        this.#addOnCloseEventListener();
+
+    }
+
+    #addCloseViaSubmitEventListner() {
+        this.dialogConfirmBtn.addEventListener("click", this.hideDialog);
+    }
+
+    #addOnCloseEventListener() {
+        this.element.addEventListener("close", event=> {
+            this.itemFormDialogReturnBtn.removeEventListener("click", this.hideDialog);
+            this.dialogConfirmBtn.removeEventListener("click", this.hideDialog);
+        });
+
+    }
+
+}
+
+// Add Item Submit is currently broken!
+class ItemFormElementRepr extends ElementRepr {
+    element;
+    nameInput;
+    brandInput;
+    quantityInput;
+    unitSelect;
+    expirationDate;
+    submitFunction;
     
     constructor () {
-
+        super();
         this.itemFormDialogReturnBtn= document.getElementById("itemFormDialogReturnBtn");
+        this.element = document.getElementById("itemForm");
+        this.nameInput = this.element.querySelector("input[name=itemName]");
+        this.brandInput = this.element.querySelector("input[name=itemBrand]");
+        this.quantityInput = this.element.querySelector("input[name=quantity]");
+        this.unitSelect = this.element.querySelector("select[name=units]");
+        this.expirationDate = this.element.querySelector("input[name=expirationDate]"); 
+
+        
+       // this.addSubmitEventListener(submitFunction);
+        
+        this.clearForm();
+
     }
 
-    addSubmitEventListener(addItemFunction) {
-        this.element.addEventListener('submit', addItemFunction);
+    addSubmitEventListener(submitFunction) {
+        this.element.addEventListener('submit', submitFunction);
 
     }
 
-    removeSubmitEventListener(addItemFunction) {
+    removeSubmitEventListener(submitFunction) {
         // Remove the eventListener associated with the form sunbmission
-        this.element.removeEventListener("submit", addItemFunction);           
+        this.element.removeEventListener("submit", submitFunction);           
     }
 
     getFormData() {
@@ -689,7 +774,105 @@ class ItemFormElementRepr {
 
         return formData;
     }
+
+    clearForm() {
+        // Return the form inputs to an empty state.
+        this.nameInput.removeAttribute("value");
+        this.nameInput.value = "";
+        this.brandInput.removeAttribute("value");
+        this.brandInput.value = "";
+        this.quantityInput.removeAttribute("value");
+        this.quantityInput.value = "";
+        this.unitSelect.removeAttribute("value");
+        this.expirationDate.removeAttribute("value");
+        this.expirationDate.value= "";
+    
+    }
+
 }
+
+class EditFormElementRepr extends ItemFormElementRepr {
+    itemId;
+    
+    constructor(inventoryItem) {
+        super();
+        
+        this.itemId = inventoryItem["id"];
+
+        this.populateForm(inventoryItem);
+
+        this.editItem = this.editItem.bind(this);
+
+        this.addSubmitEventListener(this.editItem);
+    }
+
+    populateForm(inventoryItem) {       
+        // Populate the form input fields with the argument inserted.
+
+        this.nameInput.setAttribute("value", inventoryItem["itemName"]);
+        this.nameInput.value = inventoryItem["itemName"];
+        this.brandInput.setAttribute("value", inventoryItem["itemBrand"]);
+        this.brandInput.value = inventoryItem["itemBrand"];
+        this.quantityInput.setAttribute("value", inventoryItem["quantity"]);
+        this.quantityInput.value = inventoryItem["quantity"];
+        this.unitSelect.setAttribute("value", inventoryItem["units"]);
+        this.unitSelect.value = inventoryItem["units"];
+        this.expirationDate.setAttribute("value", inventoryItem["expirationDate"]);
+        this.expirationDate.value = inventoryItem["expirationDate"];  
+    }
+
+    editItem(submitEvent) {
+        
+        submitEvent.preventDefault();
+     
+        // Collect the form data in an object.
+        const editItemFormObject = this.getFormData();
+
+        // Convert the FormData object to a JavaScript object which can be converted to a json object
+        const editItemJsObject = Object.fromEntries(editItemFormObject);
+
+        editItemJsObject["id"] = this.itemId;
+
+        // Post the data to the editItemJson route.
+        itemPostRequest("http://127.0.0.1:5000/editItem/json", editItemJsObject, "Item edit successful: ").then(response => {
+         
+            this.removeSubmitEventListener(this.editItem);
+        });
+        
+    }
+ 
+}
+
+// Should this be composited in the EditFormElementRepr???????
+class EditItemRequester {
+    route;
+
+    constructor(route) {
+        this.route = route;
+    }
+
+    async itemPostRequest(route, data, consoleMsg) {
+
+        try {
+            const response = await fetch(route, {           
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data),
+            });
+    
+            const result = await response.json();
+            console.log(consoleMsg, result);
+    
+            } catch (error) {
+                console.error("Error:", error);
+            }
+    
+    }
+}
+
+
 
 function addRowEditButtonFunctionality() {
     //TODO
@@ -826,6 +1009,7 @@ addEventListener("load", (event) => {
 
             addItemController.openDialog();
         });
+
 
     });
 })
