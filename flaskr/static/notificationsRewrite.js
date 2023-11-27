@@ -656,18 +656,27 @@ class AddItemController {
         });          
                 
     }
-   
+
 }
 
 class ItemFormDialogElementRepr {
     element = document.getElementById("itemFormDialog");
-    itemFormElementRepr;
     itemFormDialogReturnBtn;
+    dialogConfirmBtn;
 
-    constructor(itemFormElementRepr) {
-        this.itemFormElementRepr = itemFormElementRepr;
+    constructor() {
+
         this.itemFormDialogReturnBtn = document.getElementById("itemFormDialogReturnBtn");
+        
+        this.dialogConfirmBtn = document.getElementById("submitItemFormDialogBtn");
 
+        this.hideDialog = this.hideDialog.bind(this);
+        
+        this.addReturnEvenetListener();
+
+        this.addCloseViaSubmitEventListner();
+
+        this.addOnCloseEventListener();
     }
 
     showDialog() {
@@ -679,54 +688,34 @@ class ItemFormDialogElementRepr {
         this.element.close();
     }
 
-    addOnCloseEventListener(closeDialog, addItem) {
+    addReturnEvenetListener() {
+        this.itemFormDialogReturnBtn.addEventListener("click", this.hideDialog)
+    }
+
+    addCloseViaSubmitEventListner() {
+        this.dialogConfirmBtn.addEventListener("click", this.hideDialog);
+    }
+
+    addOnCloseEventListener() {
         this.element.addEventListener("close", event=> {
-            this.itemFormDialogReturnBtn.removeEventListener("click", closeDialog);
-            this.itemFormElementRepr.removeSubmitEventListener(addItem);
+            this.itemFormDialogReturnBtn.removeEventListener("click", this.hideDialog);
+            this.dialogConfirmBtn.removeEventListener("click", this.hideDialog);
         });
-    }
 
-    addReturnEvenetListener(returnEvent) {
-        this.itemFormDialogReturnBtn.addEventListener("click", returnEvent)
     }
-
 }
 
-class EditFormDialogElementRepr extends ItemFormDialogElementRepr {
 
-    editFormElementRepr;
-    inventoryItem;
-    dialogConfirmBtn;
+class EditFormDialogElementRepr extends ItemFormDialogElementRepr {
 
     constructor(inventoryItem) {
         
         super();
 
         this.editFormElementRepr = new EditFormElementRepr(inventoryItem);
-
-        this.hideDialog = this.hideDialog.bind(this);
-
-        this.itemFormDialogReturnBtn.addEventListener("click", this.hideDialog);
-        
-        this.dialogConfirmBtn = document.getElementById("submitItemFormDialogBtn");
-        
+            
         this.dialogConfirmBtn.innerHTML = "Edit Item";
         
-        this.#addCloseViaSubmitEventListner();
-        this.#addOnCloseEventListener();
-
-    }
-
-    #addCloseViaSubmitEventListner() {
-        this.dialogConfirmBtn.addEventListener("click", this.hideDialog);
-    }
-
-    #addOnCloseEventListener() {
-        this.element.addEventListener("close", event=> {
-            this.itemFormDialogReturnBtn.removeEventListener("click", this.hideDialog);
-            this.dialogConfirmBtn.removeEventListener("click", this.hideDialog);
-        });
-
     }
 
 }
