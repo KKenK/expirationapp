@@ -609,56 +609,6 @@ class RemoveItemController extends ItemViaIdGetter {
     }
 }
 
-class AddItemController {
-    // // A class for adding items from the user's inventory and managing the other classes required to perform this.
-    itemFormDialogElementRepr;
-
-    constructor(itemFormDialogElementRepr) {
-
-            this.itemFormDialogElementRepr= itemFormDialogElementRepr;
-            
-            this.addItem = this.addItem.bind(this);
-            this.closeDialog = this.closeDialog.bind(this);
-
-            this.itemFormDialogElementRepr.addReturnEvenetListener(this.closeDialog);
-                      
-            // Add the addEventListener to that should occur when the dialog closes.
-            this.itemFormDialogElementRepr.addOnCloseEventListener(this.closeDialog, this.addItem);
-
-            // Should this submit event be on the Form class????
-            this.itemFormDialogElementRepr.itemFormElementRepr.addSubmitEventListener(this.addItem);
-    }
-
-    openDialog() {
-        // Call the showDialog method on the composited dialog to make the dialog visible to the user. 
-        this.itemFormDialogElementRepr.showDialog();
-    }
-
-    closeDialog() {
-        // Call the hideDialog method on the composited dialog to hide and clear the dialog.
-        this.itemFormDialogElementRepr.hideDialog()
-    }
-
-    addItem(submitEvent) {
-            
-        // Prevent the form from submitting.
-        submitEvent.preventDefault();
-        
-        // Get the form data in an object.
-        const itemFormDialogFormElementData = this.itemFormDialogElementRepr.itemFormElementRepr.getFormData();
-
-        // Convert the FormData object to a JavaScript object which can be converted to a json object
-        const  addItemJsObject = Object.fromEntries(itemFormDialogFormElementData);
-
-        // Send the data to the server.
-        itemPostRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject, "Item addition successful: ").then(response => {
-            this.closeDialog();
-        });          
-                
-    }
-
-}
-
 class ItemFormDialogElementRepr {
     element = document.getElementById("itemFormDialog");
     itemFormDialogReturnBtn;
@@ -671,7 +621,7 @@ class ItemFormDialogElementRepr {
         this.dialogConfirmBtn = document.getElementById("submitItemFormDialogBtn");
 
         this.hideDialog = this.hideDialog.bind(this);
-        
+
         this.addReturnEvenetListener();
 
         this.addCloseViaSubmitEventListner();
@@ -705,6 +655,18 @@ class ItemFormDialogElementRepr {
     }
 }
 
+class AddFormDialogElementRepr extends ItemFormDialogElementRepr {
+
+    constructor() {
+
+        super();
+
+        this.dialogConfirmBtn.innerHTML = "Add Item";
+
+        this.addFormElementRepr = new AddFormElementRepr();
+    }
+    
+}
 
 class EditFormDialogElementRepr extends ItemFormDialogElementRepr {
 
@@ -712,10 +674,10 @@ class EditFormDialogElementRepr extends ItemFormDialogElementRepr {
         
         super();
 
-        this.editFormElementRepr = new EditFormElementRepr(inventoryItem);
-            
         this.dialogConfirmBtn.innerHTML = "Edit Item";
-        
+
+        this.editFormElementRepr = new EditFormElementRepr(inventoryItem);
+                    
     }
 
 }
@@ -728,7 +690,6 @@ class ItemFormElementRepr extends ElementRepr {
     quantityInput;
     unitSelect;
     expirationDate;
-    submitFunction;
     
     constructor () {
         super();
@@ -739,12 +700,9 @@ class ItemFormElementRepr extends ElementRepr {
         this.quantityInput = this.element.querySelector("input[name=quantity]");
         this.unitSelect = this.element.querySelector("select[name=units]");
         this.expirationDate = this.element.querySelector("input[name=expirationDate]"); 
-
-        
-       // this.addSubmitEventListener(submitFunction);
-        
+       
         this.clearForm();
-
+        
     }
 
     addSubmitEventListener(submitFunction) {
@@ -780,17 +738,67 @@ class ItemFormElementRepr extends ElementRepr {
 
 }
 
+class AddFormElementRepr extends ItemFormElementRepr {
+    
+    constructor() {
+        
+        super();
+
+        this.addItem = this.addItem.bind(this);
+        this.removeFormEventListeners = this.removeFormEventListeners.bind(this);
+
+        this.addSubmitEventListener(this.addItem);
+        this.addCloseEventListener();
+
+    }
+
+    removeFormEventListeners(e) {
+        if (e.key =="Escape") {
+            document.querySelector("body").removeEventListener("keydown", this.removeFormEventListeners);
+            this.removeSubmitEventListener(this.addItem)
+            document.querySelector("body").removeEventListener("keydown", this.removeFormEventListeners)
+        }
+
+        console.log("Close on FormElementRepr called!");
+    }
+
+    addCloseEventListener() {
+        document.querySelector("body").addEventListener("keydown", this.removeFormEventListeners)
+    }
+
+    addItem(submitEvent) {
+            
+        // Prevent the form from submitting.
+        submitEvent.preventDefault();
+        
+        // Get the form data in an object.
+        const itemFormDialogFormElementData = this.getFormData();
+
+        // Convert the FormData object to a JavaScript object which can be converted to a json object
+        const  addItemJsObject = Object.fromEntries(itemFormDialogFormElementData);
+
+        // Send the data to the server.
+        itemPostRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject, "Item addition successful: ").then(response => {
+            this.removeSubmitEventListener(this.addItem);
+        });
+                          
+    }
+
+}
+
 class EditFormElementRepr extends ItemFormElementRepr {
     itemId;
     
     constructor(inventoryItem) {
+        
         super();
         
         this.itemId = inventoryItem["id"];
+        
+        // EventListener is not removed without this line??????
+        this.editItem = this.editItem.bind(this);
 
         this.populateForm(inventoryItem);
-
-        this.editItem = this.editItem.bind(this);
 
         this.addSubmitEventListener(this.editItem);
     }
@@ -992,13 +1000,11 @@ addEventListener("load", (event) => {
 
         addItemBtn.addEventListener("click", event => {
             
-            const itemFormElementRepr = new ItemFormElementRepr();
-            const itemFormDialogElementRepr = new ItemFormDialogElementRepr(itemFormElementRepr);
-            const addItemController = new AddItemController(itemFormDialogElementRepr);
+            const addFormDialogElementRepr = new AddFormDialogElementRepr()
 
-            addItemController.openDialog();
+            addFormDialogElementRepr.showDialog();
         });
 
-
     });
+
 })
