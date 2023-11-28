@@ -307,6 +307,7 @@ class TableController {
         this.tableBodyElement.querySelectorAll("tr").forEach(tableRowElement => {
             tableRowElement.remove();
         });
+
     }
 }
 
@@ -418,16 +419,76 @@ class InventoryTableController extends TableController {
 
 }
 
+class SelectedItemGetter {
+    // A class for removing items from the user's inventory and managing the other classes required to perform this.
+    removeDialogTableController;
+    selectedItemArray;
+    itemViaIdGetter;
+
+    constructor(inventoryList) {
+
+        this.itemViaIdGetter = new ItemViaIdGetter(inventoryList);
+        
+        this.selectedItemArray = this.getSelectedItems(inventoryList);
+
+        this.removeDialogTableController = new RemoveDialogTableController(this.getSelectedItems())
+
+    }
+
+    getSelectedItems() {
+        // Collected the selected row ids and store the corresponding inventory item in a dictionary.
+        const selectedItemList = [];
+
+        const inventoryTableCheckboxArray = document.querySelectorAll("#inventorytbody tr td input")
+        
+        // Loop through each checkbox and check the value of its checked property.
+        inventoryTableCheckboxArray.forEach(checkbox => {
+            
+            if (checkbox.checked == true) {
+                // If its checked value is true then loop through the inventoryList and store the corresponding dictionary in the selectedItemList.
+                selectedItemList.push(this.itemViaIdGetter.getItemViaId(checkbox.value));
+
+            }
+
+        });
+
+        return selectedItemList;
+
+    }
+/*
+    removeItems() {
+        // Send a delete fetch request to the application.
+        const selectedItemIdList = []
+
+        this.selectedItemArray.forEach(item => {
+            selectedItemIdList.push(item["id"]);
+        });
+        
+        deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
+            this.closeDialog();
+        });
+    }
+
+*/
+}
+
 class RemoveDialogTableController extends TableController {
     // A class for managing the removeDialog's table element.
     tableBodyElement;
+    selectedItemArray;
     removeItemDialogElementRepr;
 
-    constructor(removeItemDialogElementRepr) {
+    constructor(selectedItemArray) {
         super();
-        this.tableBodyElement = document.getElementById("removeSelectedTableBody");     
-        this.removeItemDialogElementRepr = removeItemDialogElementRepr;
-    }
+
+        this.tableBodyElement = document.getElementById("removeSelectedTableBody");
+        
+        this.clearTable();
+
+        this.populateTable(selectedItemArray);
+
+        this.removeItemDialogElementRepr = new RemoveItemDialogElementRepr(selectedItemArray);
+    }   
     
     makeRow(selectedItem){
         // Create an inventoryTable row using the data from a dictionary containing an itemId, itemName, itemBrand, quantity, expirationDate and daysTilExpiration key:values.
@@ -460,22 +521,27 @@ class RemoveDialogTableController extends TableController {
         return tableRowElement.getElement();
     }
     
-    populateTableAndShowDialog(selectedItemList) {
-        // Populate the RemoveItemDialog Table and show the dialog
-        this.populateTable(selectedItemList);
-
-        this.removeItemDialogElementRepr.showDialog();
-
-    }
-
-    clearTableAndHideDialog() {
-        // Clear the table dialog's table and hide the dialog element.
-        this.clearTable()
-
-        this.removeItemDialogElementRepr.hideDialog();
-    }
-
 }
+
+class ItemViaIdGetter {
+    // Abstract class containing the method to retrieve items via their id.
+    
+    getItemViaId(inventoryList, itemId) {
+        // Return the item dictionary containing a given id from an array of dictionaries.
+
+        for(let i = 0; i < inventoryList.length ; i++) {
+
+            if (inventoryList[i]['id'] == itemId) {                      
+                
+                return inventoryList[i];                
+            }
+
+        };
+
+    } 
+    
+}
+
 
 class DialogElementRepr extends ElementRepr {
     
@@ -498,101 +564,43 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
     element;
     confirmRemoveSelectedDialogBtn;
     closeRemoveSelectedDialogBtn;
-
-    constructor() {
-        super();
-        this.element = document.getElementById("removeSelectedDialog");
-        this.closeRemoveSelectedDialogBtn = document.getElementById("closeRemoveSelectedDialogBtn");
-        this.confirmRemoveSelectedDialogBtn = document.getElementById("confirmRemoveSelectedDialogBtn");
-    }
-
-    addConfirmRemoveEventListener(removeItems) {
-        this.confirmRemoveSelectedDialogBtn.addEventListener("click", removeItems)
-    }
-
-    addCancelRemoveEventListener(closeDialog) {
-        this.closeRemoveSelectedDialogBtn.addEventListener("click", closeDialog)
-    }
-
-    onClose(closeDialog, removeItems) {
-        this.element.addEventListener("close", event=> {
-            this.closeRemoveSelectedDialogBtn.removeEventListener("click", closeDialog);
-            this.confirmRemoveSelectedDialogBtn.removeEventListener("click", removeItems);
-        });
-    }
-}
-class ItemViaIdGetter {
-    // Abstract class containing the method to retrieve items via their id.
-    
-    getItemViaId(inventoryList, itemId) {
-        // Return the item dictionary containing a given id from an array of dictionaries.
-        let selectedItem; 
-
-        for(let i = 0; i < inventoryList.length ; i++) {
-
-            if (inventoryList[i]['id'] == itemId) {                      
-                
-                return inventoryList[i];                
-            }
-
-        };
-
-    } 
-    
-}
-
-class RemoveItemController extends ItemViaIdGetter {
-    // A class for removing items from the user's inventory and managing the other classes required to perform this.
-    removeDialogTableController;
     selectedItemArray;
 
-    constructor(removeDialogTableController, inventoryList) {
+    constructor(selectedItemArray) {
         
         super();
-
-        this.removeDialogTableController = removeDialogTableController;
         
-        this.selectedItemArray = this.getSelectedItems(inventoryList);
-
+        this.element = document.getElementById("removeSelectedDialog");
+        
+        this.closeRemoveSelectedDialogBtn = document.getElementById("closeRemoveSelectedDialogBtn");
+        
+        this.confirmRemoveSelectedDialogBtn = document.getElementById("confirmRemoveSelectedDialogBtn");
+        
+        this.selectedItemArray = selectedItemArray;
+        
         this.removeItems = this.removeItems.bind(this);
-        this.closeDialog = this.closeDialog.bind(this);
+        this.hideDialog = this.hideDialog.bind(this);
 
-        // Pass in the functions to be called when the dialog control buttons are clicked.
-        this.removeDialogTableController.removeItemDialogElementRepr.addCancelRemoveEventListener(this.closeDialog);
-        this.removeDialogTableController.removeItemDialogElementRepr.addConfirmRemoveEventListener(this.removeItems);       
-        
-        // Add the eventListener to be called when the dialogElement is closed.
-        this.removeDialogTableController.removeItemDialogElementRepr.onClose(this.closeDialog, this.removeItems);
+        this.addConfirmRemoveEventListener();
+        this.addCancelRemoveEventListener();
+
+        this.showDialog();
+
     }
 
-    openDialog() {
-        // Get list of the items selected, then populate and open the dialog.
-        this.removeDialogTableController.populateTableAndShowDialog(this.selectedItemArray);
+    addConfirmRemoveEventListener() {
+        this.confirmRemoveSelectedDialogBtn.addEventListener("click", this.removeItems)
     }
 
-    closeDialog() {
-        // Renmove the removeDialogControl button eventListeners and close the dialog.
-        this.removeDialogTableController.clearTableAndHideDialog();
+    addCancelRemoveEventListener() {
+        this.closeRemoveSelectedDialogBtn.addEventListener("click", this.hideDialog);
     }
 
-    getSelectedItems(inventoryList) {
-        // Collected the selected row ids and store the corresponding inventory item in a dictionary.
-        const selectedItemList = [];
-
-        const inventoryTableCheckboxArray = document.querySelectorAll("#inventorytbody tr td input")
-        
-        // Loop through each checkbox and check the value of its checked property.
-        inventoryTableCheckboxArray.forEach(checkbox => {
-            
-            if (checkbox.checked == true) {
-                // If its checked value is true then loop through the inventoryList and store the corresponding dictionary in the selectedItemList.
-                selectedItemList.push(this.getItemViaId(inventoryList, checkbox.value));
-
-            }
+    onClose() {
+        this.element.addEventListener("close", event=> {
+            this.closeRemoveSelectedDialogBtn.removeEventListener("click", this.hideDialog);
+            this.confirmRemoveSelectedDialogBtn.removeEventListener("click", this.removeItems);
         });
-
-        return selectedItemList;
-
     }
 
     removeItems() {
@@ -745,25 +753,9 @@ class AddFormElementRepr extends ItemFormElementRepr {
         super();
 
         this.addItem = this.addItem.bind(this);
-        this.removeFormEventListeners = this.removeFormEventListeners.bind(this);
 
         this.addSubmitEventListener(this.addItem);
-        this.addCloseEventListener();
 
-    }
-
-    removeFormEventListeners(e) {
-        if (e.key =="Escape") {
-            document.querySelector("body").removeEventListener("keydown", this.removeFormEventListeners);
-            this.removeSubmitEventListener(this.addItem)
-            document.querySelector("body").removeEventListener("keydown", this.removeFormEventListeners)
-        }
-
-        console.log("Close on FormElementRepr called!");
-    }
-
-    addCloseEventListener() {
-        document.querySelector("body").addEventListener("keydown", this.removeFormEventListeners)
     }
 
     addItem(submitEvent) {
@@ -988,11 +980,7 @@ addEventListener("load", (event) => {
 
         removeSelectedBtn.addEventListener("click", event => {
             // Eventlistener for the remove selected item functionality.
-            const removeItemDialogElementRepr = new RemoveItemDialogElementRepr()
-            const removeDialogTableController = new RemoveDialogTableController(removeItemDialogElementRepr)
-            const removeItemController = new RemoveItemController(removeDialogTableController, inventoryList)
-
-            removeItemController.openDialog();
+            const selectedItemGetter = new SelectedItemGetter() 
         });
 
         // Add functionality to the add item button
@@ -1000,9 +988,9 @@ addEventListener("load", (event) => {
 
         addItemBtn.addEventListener("click", event => {
             
-            const addFormDialogElementRepr = new AddFormDialogElementRepr()
+            const addFormDialogElementRepr = new AddFormDialogElementRepr();
 
-            addFormDialogElementRepr.showDialog();
+            addFormDialogElementRepr.showDialog(inventoryList);
         });
 
     });
