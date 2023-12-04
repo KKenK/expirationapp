@@ -429,7 +429,7 @@ class SelectedItemGetter {
         this.itemViaIdGetter = new ItemViaIdGetter(inventoryList);
         
         this.selectedItemArray = this.getSelectedItems(inventoryList);
-
+        console.log(this.selectedItemArray)
         this.removeDialogTableController = new RemoveDialogTableController(this.getSelectedItems())
 
     }
@@ -450,7 +450,7 @@ class SelectedItemGetter {
             }
 
         });
-
+        console.log(selectedItemList);
         return selectedItemList;
 
     }
@@ -671,34 +671,22 @@ class ItemFormDialogElementRepr {
 
     addRemoveEventOnCloseEventListener(eventListenerArray) {
         
-        removeEvents(eventListenerArray);
+        const dialogElement = this.element;
 
-        this.element.addEventListener("close", (e) => {
+        this.element.addEventListener("close", function removeEvents() {
+
+            eventListenerArray.push({"element": dialogElement, "eventType": "close", "eventFunction": removeEvents});
+        
+            eventListenerArray.forEach(event => {
+
+                event["element"].removeEventListener(event["eventType"], event["eventFunction"]);
+                
+            });
             
-           // this.element.removeEventListener("close", removeClickEvents);
-
-            removeEvents();
-            
-
-
         });
 
     }
   
-}
-
-function removeEvents (eventListenerArray) {
-
-    function loopThroughAndRemoveEvents() {
-        eventListenerArray.forEach(event => {
-
-            event["element"].removeEventListener(event["eventType"], event["eventFunction"]);
-        
-        });
-    
-    }
-    
-    return loopThroughAndRemoveEvents;
 }
 
 // Add Item Submit is currently broken!
@@ -769,6 +757,10 @@ class AddFormElementRepr extends ItemFormElementRepr {
 
         this.itemFormDialogElementRepr = new ItemFormDialogElementRepr("Add Item");
 
+        this.itemFormDialogElementRepr.addRemoveEventOnCloseEventListener([{"element": this.element, 
+                                                                            "eventType" : "submit", 
+                                                                            "eventFunction" : this.addItem}]);
+
     }
 
     addItem(submitEvent) {
@@ -809,9 +801,9 @@ class EditFormElementRepr extends ItemFormElementRepr {
 
         this.itemFormDialogElementRepr = new ItemFormDialogElementRepr("Edit Item"); 
 
-        this.itemFormDialogElementRepr.addRemoveEventOnCloseEventListener({"element": this.element, 
+        this.itemFormDialogElementRepr.addRemoveEventOnCloseEventListener([{"element": this.element, 
                                                                             "eventType" : "submit", 
-                                                                            "eventFunction" : this.editItem})
+                                                                            "eventFunction" : this.editItem}]);
     }
 
     populateForm(inventoryItem) {       
@@ -999,7 +991,7 @@ addEventListener("load", (event) => {
 
         removeSelectedBtn.addEventListener("click", event => {
             // Eventlistener for the remove selected item functionality.
-            const selectedItemGetter = new SelectedItemGetter() 
+            const selectedItemGetter = new SelectedItemGetter(inventoryList) 
         });
 
         // Add functionality to the add item button
@@ -1009,7 +1001,6 @@ addEventListener("load", (event) => {
             
             const addFormDialogElementRepr = new AddFormElementRepr();
 
-            addFormDialogElementRepr.showDialog(inventoryList);
         });
 
     });
