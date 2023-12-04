@@ -387,9 +387,8 @@ class InventoryTableController extends TableController {
         // Add the edit button functionality.      
         editButton.addClickEventListener(event => {
             
-            const editFormDialogElementRepr = new EditFormDialogElementRepr(inventoryItem);
+            const editFormDialogElementRepr = new EditFormElementRepr(inventoryItem);
             
-            editFormDialogElementRepr.showDialog();
         });
 
         rowEditBtnTd.appendSubElements([editButton.getElement()]);
@@ -542,7 +541,6 @@ class ItemViaIdGetter {
     
 }
 
-
 class DialogElementRepr extends ElementRepr {
     
     constructor() {
@@ -622,19 +620,27 @@ class ItemFormDialogElementRepr {
     itemFormDialogReturnBtn;
     dialogConfirmBtn;
 
-    constructor() {
+    constructor(buttonText) {
 
         this.itemFormDialogReturnBtn = document.getElementById("itemFormDialogReturnBtn");
         
         this.dialogConfirmBtn = document.getElementById("submitItemFormDialogBtn");
 
+        this.dialogConfirmBtn.innerHTML = buttonText;
+
         this.hideDialog = this.hideDialog.bind(this);
+
+        this.addRemoveEventOnCloseEventListener = this.addRemoveEventOnCloseEventListener.bind(this);
 
         this.addReturnEvenetListener();
 
         this.addCloseViaSubmitEventListner();
 
-        this.addOnCloseEventListener();
+        this.addRemoveEventOnCloseEventListener([{"element": this.itemFormDialogReturnBtn, "eventType": "click", "eventFunction": this.hideDialog},
+                                                {"element": this.dialogConfirmBtn, "eventType": "click", "eventFunction": this.hideDialog}
+                                                ]);
+
+        this.showDialog(); 
     }
 
     showDialog() {
@@ -654,40 +660,45 @@ class ItemFormDialogElementRepr {
         this.dialogConfirmBtn.addEventListener("click", this.hideDialog);
     }
 
-    addOnCloseEventListener() {
+    /*removeClickEvent() {
         this.element.addEventListener("close", event=> {
             this.itemFormDialogReturnBtn.removeEventListener("click", this.hideDialog);
             this.dialogConfirmBtn.removeEventListener("click", this.hideDialog);
+            this.itemFormElementRepr.element.removeListner("submit", editItem);
+        });
+
+    }*/
+
+    addRemoveEventOnCloseEventListener(eventListenerArray) {
+        
+        removeEvents(eventListenerArray);
+
+        this.element.addEventListener("close", (e) => {
+            
+           // this.element.removeEventListener("close", removeClickEvents);
+
+            removeEvents();
+            
+
+
         });
 
     }
+  
 }
 
-class AddFormDialogElementRepr extends ItemFormDialogElementRepr {
+function removeEvents (eventListenerArray) {
 
-    constructor() {
+    function loopThroughAndRemoveEvents() {
+        eventListenerArray.forEach(event => {
 
-        super();
-
-        this.dialogConfirmBtn.innerHTML = "Add Item";
-
-        this.addFormElementRepr = new AddFormElementRepr();
+            event["element"].removeEventListener(event["eventType"], event["eventFunction"]);
+        
+        });
+    
     }
     
-}
-
-class EditFormDialogElementRepr extends ItemFormDialogElementRepr {
-
-    constructor(inventoryItem) {
-        
-        super();
-
-        this.dialogConfirmBtn.innerHTML = "Edit Item";
-
-        this.editFormElementRepr = new EditFormElementRepr(inventoryItem);
-                    
-    }
-
+    return loopThroughAndRemoveEvents;
 }
 
 // Add Item Submit is currently broken!
@@ -756,6 +767,8 @@ class AddFormElementRepr extends ItemFormElementRepr {
 
         this.addSubmitEventListener(this.addItem);
 
+        this.itemFormDialogElementRepr = new ItemFormDialogElementRepr("Add Item");
+
     }
 
     addItem(submitEvent) {
@@ -783,8 +796,8 @@ class EditFormElementRepr extends ItemFormElementRepr {
     
     constructor(inventoryItem) {
         
-        super();
-        
+        super();   
+
         this.itemId = inventoryItem["id"];
         
         // EventListener is not removed without this line??????
@@ -793,6 +806,12 @@ class EditFormElementRepr extends ItemFormElementRepr {
         this.populateForm(inventoryItem);
 
         this.addSubmitEventListener(this.editItem);
+
+        this.itemFormDialogElementRepr = new ItemFormDialogElementRepr("Edit Item"); 
+
+        this.itemFormDialogElementRepr.addRemoveEventOnCloseEventListener({"element": this.element, 
+                                                                            "eventType" : "submit", 
+                                                                            "eventFunction" : this.editItem})
     }
 
     populateForm(inventoryItem) {       
@@ -988,7 +1007,7 @@ addEventListener("load", (event) => {
 
         addItemBtn.addEventListener("click", event => {
             
-            const addFormDialogElementRepr = new AddFormDialogElementRepr();
+            const addFormDialogElementRepr = new AddFormElementRepr();
 
             addFormDialogElementRepr.showDialog(inventoryList);
         });
