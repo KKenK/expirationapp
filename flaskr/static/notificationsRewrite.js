@@ -404,6 +404,8 @@ class InventoryTableController extends TableController {
         // Add the delete button functionality.
         deleteButton.addClickEventListener(event => {
 
+            const removeDialogTableController = new RemoveDialogTableController([inventoryItem]);
+            
         });
 
         rowDeleteBtnTd.appendSubElements([deleteButton.getElement()]);
@@ -429,7 +431,7 @@ class SelectedItemGetter {
         this.itemViaIdGetter = new ItemViaIdGetter(inventoryList);
         
         this.selectedItemArray = this.getSelectedItems(inventoryList);
-        console.log(this.selectedItemArray)
+   
         this.removeDialogTableController = new RemoveDialogTableController(this.getSelectedItems())
 
     }
@@ -450,25 +452,37 @@ class SelectedItemGetter {
             }
 
         });
-        console.log(selectedItemList);
+
         return selectedItemList;
 
     }
-/*
-    removeItems() {
-        // Send a delete fetch request to the application.
-        const selectedItemIdList = []
 
-        this.selectedItemArray.forEach(item => {
-            selectedItemIdList.push(item["id"]);
-        });
-        
-        deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
-            this.closeDialog();
-        });
+}
+
+class ItemViaIdGetter {
+    // Abstract class containing the method to retrieve items via their id.
+    inventoryList;
+
+    constructor(inventoryList) {
+        this.inventoryList = inventoryList;
+
+        this.getItemViaId = this.getItemViaId.bind(this);
     }
 
-*/
+    getItemViaId(itemId) {
+        // Return the item dictionary containing a given id from an array of dictionaries.
+
+        for(let i = 0; i < this.inventoryList.length ; i++) {
+
+            if (this.inventoryList[i]['id'] == itemId) {                      
+                
+                return this.inventoryList[i];                
+            }
+
+        };
+
+    } 
+    
 }
 
 class RemoveDialogTableController extends TableController {
@@ -519,25 +533,6 @@ class RemoveDialogTableController extends TableController {
         
         return tableRowElement.getElement();
     }
-    
-}
-
-class ItemViaIdGetter {
-    // Abstract class containing the method to retrieve items via their id.
-    
-    getItemViaId(inventoryList, itemId) {
-        // Return the item dictionary containing a given id from an array of dictionaries.
-
-        for(let i = 0; i < inventoryList.length ; i++) {
-
-            if (inventoryList[i]['id'] == itemId) {                      
-                
-                return inventoryList[i];                
-            }
-
-        };
-
-    } 
     
 }
 
@@ -610,7 +605,7 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
         });
         
         deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
-            this.closeDialog();
+            this.hideDialog();
         });
     }
 }
