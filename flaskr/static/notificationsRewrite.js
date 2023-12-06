@@ -871,11 +871,17 @@ function requestInventoryList() {
 
     const request = new Request(requestURL);
 
-    return fetch(request).then(function (response) {
+    return fetch(request).then((response) => {
 
-        return response.json().then(function (inventoryList) {
-            
-        return inventoryList;
+        return response.json().then((inventoryList) => {
+        try { 
+
+            return inventoryList;
+        
+            } catch (error) {
+
+                console.error("Error:");
+            }
         });
     });
 }
@@ -921,77 +927,75 @@ async function itemPostRequest(route, data, consoleMsg) {
 
 }
 
+function intialiseTable(inventoryList){
+
+    let masterCheckboxTh;
+    
+    let checkboxRelationshipController;
+
+    // Create the event listener for when the master select box is ticked.
+    if(document.getElementById("masterCheckboxTh") != undefined) {
+
+        masterCheckboxTh = document.getElementById("masterCheckboxTh");
+        
+        var masterCheckboxThChildren = masterCheckboxTh.children;
+
+        Array.from(masterCheckboxThChildren).forEach(element => {
+            element.remove();
+        })
+        
+        masterCheckboxTh = new MasterCheckboxThRepr(masterCheckboxTh);
+
+        checkboxRelationshipController = new CheckboxRelationshipController(masterCheckboxTh.masterCheckbox);
+        
+        masterCheckboxTh.masterCheckbox.addChangeEventListener(checkboxRelationshipController.masterCheckboxToggle);
+    }
+
+    // Initialise the arrays for functions perform actions based upon the item expiration date.
+    let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
+    let expirationWarningActionArray = [addWarningClassName];
+
+    var rowManipulatorArray = [];
+    
+    // Create the expiration handler for choosing which action array is used to format the row based on its daysTilExpiration.
+    const expirationHandler = expirationHandlerFactory(expiredActionArray, expirationWarningActionArray);
+    
+    rowManipulatorArray.push(expirationHandler);
+
+    const tableManipulator= new TableManipulator(rowManipulatorArray);
+    
+    // Initialise the instance of the inventoryTable
+    const inventoryTable = new InventoryTableController(checkboxRelationshipController, tableManipulator);
+
+    inventoryTable.populateTable(inventoryList);
+
+    const removeSelectedBtn = document.getElementById("removeSelectedDialogBtn");
+
+    removeSelectedBtn.addEventListener("click", event => {
+        // Eventlistener for the remove selected item functionality.
+        const selectedItemGetter = new SelectedItemGetter(inventoryList) 
+    });
+
+    // Add functionality to the add item button
+    const addItemBtn = document.getElementById("addItemBtn");
+
+    addItemBtn.addEventListener("click", event => {
+        
+        const addFormDialogElementRepr = new AddFormElementRepr();
+
+    });
+}
+
 addEventListener("load", (event) => {
     
     const request = {};
     
-    let inventoryList;
-
     requestInventoryList().then(response => {
 
         Object.keys(response).forEach(key => {
             request[key] = response[key];
+        });   
 
-            inventoryList = request["inventoryList"];
-        });
-
-        let masterCheckboxTh;
-    
-        let checkboxRelationshipController;
-    
-        // Create the event listener for when the master select box is ticked.
-        if(document.getElementById("masterCheckboxTh") != undefined) {
-    
-            masterCheckboxTh = document.getElementById("masterCheckboxTh");
-            
-            var masterCheckboxThChildren = masterCheckboxTh.children;
-    
-            Array.from(masterCheckboxThChildren).forEach(element => {
-                element.remove();
-            })
-            
-            masterCheckboxTh = new MasterCheckboxThRepr(masterCheckboxTh);
-    
-            checkboxRelationshipController = new CheckboxRelationshipController(masterCheckboxTh.masterCheckbox);
-            
-            masterCheckboxTh.masterCheckbox.addChangeEventListener(checkboxRelationshipController.masterCheckboxToggle);
-        }
-    
-        // Initialise the arrays for functions perform actions based upon the item expiration date.
-        let expiredActionArray = [addDangerClassName, formatExpiredInnerHTML];
-        let expirationWarningActionArray = [addWarningClassName];
-    
-        var rowManipulatorArray = [];
-        
-        // Create the expiration handler for choosing which action array is used to format the row based on its daysTilExpiration.
-        const expirationHandler = expirationHandlerFactory(expiredActionArray, expirationWarningActionArray);
-        
-        rowManipulatorArray.push(expirationHandler);
-    
-        const tableManipulator= new TableManipulator(rowManipulatorArray);
-        
-        // Initialise the instance of the inventoryTable
-        const inventoryTable = new InventoryTableController(checkboxRelationshipController, tableManipulator);
-    
-        inventoryTable.populateTable(inventoryList);
-    
-        const removeSelectedBtn = document.getElementById("removeSelectedDialogBtn");
-    
-        removeSelectedBtn.addEventListener("click", event => {
-            // Eventlistener for the remove selected item functionality.
-            const selectedItemGetter = new SelectedItemGetter(inventoryList) 
-        });
-    
-        // Add functionality to the add item button
-        const addItemBtn = document.getElementById("addItemBtn");
-    
-        addItemBtn.addEventListener("click", event => {
-            
-            const addFormDialogElementRepr = new AddFormElementRepr();
-    
-        });
+        intialiseTable(request["inventoryList"]);
     });
-       
-
-
 })
