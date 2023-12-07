@@ -874,57 +874,60 @@ function requestInventoryList() {
     return fetch(request).then((response) => {
 
         return response.json().then((inventoryList) => {
-        try { 
-
+            
             return inventoryList;
         
-            } catch (error) {
-
-                console.error("Error:");
-            }
+        }).catch(error =>{
+            console.error("Error:");
         });
     });
 }
 
-async function deleteDataRequest(route, data) {
+function deleteDataRequest(route, data) {
     // Send a DELETE fetch request to the application.
-    try {
-        const response = await fetch(route, {
-               
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-
-        const result = await response.json();
-        console.log("Deletion successful:", result);
     
-    } catch (error) {
-        console.error("Error:", error);
+    return fetch(route, {
+               
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+    }).then((response) => {
 
-        }
+        return response.json().then((result) => {
+            
+            console.log("Deletion successful:", result);
+        
+        }).catch((error) => {
+            
+            console.error("Error:", error);     
+        });
+    });        
 }  
 
-async function itemPostRequest(route, data, consoleMsg) {
-
-    try {
-        const response = await fetch(route, {           
+function itemPostRequest(route, data, consoleMsg) {
+    // Send the item UPDATE fetch request to the application.
+    return fetch(route, {           
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify(data),
-        });
 
-        const result = await response.json();
-        console.log(consoleMsg, result);
+    }).then((response) => {
 
-        } catch (error) {
+        return response.json().then((result) => {
+
+            console.log(consoleMsg, result)
+        
+        }).catch((error) => {
+
             console.error("Error:", error);
-        }
-
+        });
+    });
+    
 }
 
 function intialiseTable(inventoryList){
