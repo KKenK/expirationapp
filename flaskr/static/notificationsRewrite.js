@@ -423,13 +423,13 @@ class SelectedItemGetter {
     selectedItemArray;
     itemViaIdGetter;
 
-    constructor(inventoryList) {
+    constructor(inventoryList, inventoryTable) {
 
         this.itemViaIdGetter = new ItemViaIdGetter(inventoryList);
         
         this.selectedItemArray = this.getSelectedItems(inventoryList);
    
-        this.removeDialogTableController = new RemoveDialogTableController(this.getSelectedItems())
+        this.removeDialogTableController = new RemoveDialogTableController(this.getSelectedItems(), inventoryTable)
     }
 
     getSelectedItems() {
@@ -480,7 +480,7 @@ class RemoveDialogTableController extends TableController {
     selectedItemArray;
     removeItemDialogElementRepr;
 
-    constructor(selectedItemArray) {
+    constructor(selectedItemArray, inventoryTable) {
         super();
 
         this.tableBodyElement = document.getElementById("removeSelectedTableBody");
@@ -489,7 +489,7 @@ class RemoveDialogTableController extends TableController {
 
         this.populateTable(selectedItemArray);
 
-        this.removeItemDialogElementRepr = new RemoveItemDialogElementRepr(selectedItemArray);
+        this.removeItemDialogElementRepr = new RemoveItemDialogElementRepr(selectedItemArray, inventoryTable);
     }   
     
     makeRow(selectedItem){
@@ -547,7 +547,7 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
     closeRemoveSelectedDialogBtn;
     selectedItemArray;
 
-    constructor(selectedItemArray) {
+    constructor(selectedItemArray, inventoryTable) {
         
         super();
         
@@ -559,6 +559,8 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
         
         this.selectedItemArray = selectedItemArray;
         
+        this.inventoryTable = inventoryTable;
+        console.log(this.inventoryTable)
         this.removeItems = this.removeItems.bind(this);
         this.hideDialog = this.hideDialog.bind(this);
 
@@ -594,6 +596,19 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
         
         deleteDataRequest("http://127.0.0.1:5000/removeSelected/json", selectedItemIdList).then(response => {
             this.hideDialog();
+        }).then( event => {
+                        
+            // Request the updated inventory list and update the inventoryTable
+            requestInventoryList().then(response => {
+            
+                const request = {};
+    
+                Object.keys(response).forEach(key => {
+                    request[key] = response[key];
+                });            
+                
+                this.inventoryTable.updateTable(request["inventoryList"]);
+            });
         });
     }
 }
@@ -758,8 +773,8 @@ class AddFormElementRepr extends ItemFormElementRepr {
         // Send the data to the server.
         itemPostRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject, "Item addition successful: ").then(response => {
             this.removeSubmitEventListener(this.addItem);
-        }).then( e => {
-            
+        }).then( event => {
+                        
             // Request the updated inventory list and update the inventoryTable
             requestInventoryList().then(response => {
             
@@ -978,7 +993,7 @@ function intialiseTable(inventoryList){
 
     removeSelectedBtn.addEventListener("click", event => {
         // Eventlistener for the remove selected item functionality.
-        const selectedItemGetter = new SelectedItemGetter(inventoryList) 
+        const selectedItemGetter = new SelectedItemGetter(inventoryList, inventoryTable) 
     });
 
     // Add functionality to the add item button
