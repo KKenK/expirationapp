@@ -176,6 +176,7 @@ class CheckboxRelationshipController {
         this.checkBoxNo = 0;
         this.itemCheckboxeArray = [];
         this.checkedCheckboxCounter = 0;
+        this.masterCheckbox.updateIntermediateState(false);
     }
 
     masterCheckboxToggle(checkedValue) {
@@ -412,7 +413,7 @@ class InventoryTableController extends TableController {
     updateTable(updatedInventoryList) {
 
         this.clearTable()
-        this.checkboxRelationshipController.reset;
+        this.checkboxRelationshipController.reset();
         this.populateTable(updatedInventoryList);
     }
 }
