@@ -380,7 +380,7 @@ class InventoryTableController extends TableController {
         // Add the edit button functionality.      
         editButton.addClickEventListener(event => {
             
-            const editFormDialogElementRepr = new EditFormElementRepr(inventoryItem);           
+            const editFormDialogElementRepr = new EditFormElementRepr(inventoryItem, this);           
         });
 
         rowEditBtnTd.appendSubElements([editButton.getElement()]);
@@ -794,12 +794,14 @@ class AddFormElementRepr extends ItemFormElementRepr {
 class EditFormElementRepr extends ItemFormElementRepr {
     itemId;
     
-    constructor(inventoryItem) {
+    constructor(inventoryItem, inventoryTable) {
         
         super();   
 
         this.itemId = inventoryItem["id"];
         
+        this.inventoryTable = inventoryTable
+
         // EventListener is not removed without this line??????
         this.editItem = this.editItem.bind(this);
 
@@ -845,8 +847,20 @@ class EditFormElementRepr extends ItemFormElementRepr {
         itemPostRequest("http://127.0.0.1:5000/editItem/json", editItemJsObject, "Item edit successful: ").then(response => {
          
             this.removeSubmitEventListener(this.editItem);
-        }).then(response => {
-            this.callback()
+        
+        }).then( event => {
+                        
+            // Request the updated inventory list and update the inventoryTable
+            requestInventoryList().then(response => {
+            
+                const request = {};
+    
+                Object.keys(response).forEach(key => {
+                    request[key] = response[key];
+                });            
+                
+                this.inventoryTable.updateTable(request["inventoryList"]);
+            });
         });
         
     }
