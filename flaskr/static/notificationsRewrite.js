@@ -396,7 +396,7 @@ class InventoryTableController extends TableController {
         // Add the delete button functionality.
         deleteButton.addClickEventListener(event => {
 
-            const removeDialogTableController = new RemoveDialogTableController([inventoryItem]);          
+            const removeDialogTableController = new RemoveDialogTableController([inventoryItem], this);          
         });
 
         rowDeleteBtnTd.appendSubElements([deleteButton.getElement()]);
