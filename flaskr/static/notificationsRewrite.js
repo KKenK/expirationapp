@@ -151,7 +151,6 @@ class InventoryTableElement {
         this.checkboxRelationshipController = checkboxRelationshipController;
         
         this.tableManipulator = tableManipulator
-
     }
 }
 
@@ -260,15 +259,11 @@ function expirationHandlerFactory(expiredActionArray, expirationWarningActionArr
             expirationStatusActionArray.forEach(expirationAction => {
         
                 expirationAction(tableRow)
-        
             });
-
-        } 
-    
+        }   
     }
     
     return checkExpiration;
-    
 }
 
 function formatExpiredInnerHTML(tableRowObject) {
@@ -307,7 +302,6 @@ class TableController {
         this.tableBodyElement.querySelectorAll("tr").forEach(tableRowElement => {
             tableRowElement.remove();
         });
-
     }
 }
 
@@ -322,7 +316,6 @@ class InventoryTableController extends TableController {
         this.tableBodyElement = document.getElementById("inventorytbody");
         this.tableManipulator = tableManipulator;
         this.checkboxRelationshipController = checkboxRelationshipController;
-        
     }
 
     makeRow(inventoryItem) {
@@ -387,8 +380,7 @@ class InventoryTableController extends TableController {
         // Add the edit button functionality.      
         editButton.addClickEventListener(event => {
             
-            const editFormDialogElementRepr = new EditFormElementRepr(inventoryItem);
-            
+            const editFormDialogElementRepr = new EditFormElementRepr(inventoryItem);           
         });
 
         rowEditBtnTd.appendSubElements([editButton.getElement()]);
@@ -404,8 +396,7 @@ class InventoryTableController extends TableController {
         // Add the delete button functionality.
         deleteButton.addClickEventListener(event => {
 
-            const removeDialogTableController = new RemoveDialogTableController([inventoryItem]);
-            
+            const removeDialogTableController = new RemoveDialogTableController([inventoryItem]);          
         });
 
         rowDeleteBtnTd.appendSubElements([deleteButton.getElement()]);
@@ -417,7 +408,13 @@ class InventoryTableController extends TableController {
         
         return tableRowElement.getElement();
     }
+        
+    updateTable(updatedInventoryList) {
 
+        this.clearTable()
+        this.checkboxRelationshipController.reset;
+        this.populateTable(updatedInventoryList);
+    }
 }
 
 class SelectedItemGetter {
@@ -433,7 +430,6 @@ class SelectedItemGetter {
         this.selectedItemArray = this.getSelectedItems(inventoryList);
    
         this.removeDialogTableController = new RemoveDialogTableController(this.getSelectedItems())
-
     }
 
     getSelectedItems() {
@@ -448,15 +444,11 @@ class SelectedItemGetter {
             if (checkbox.checked == true) {
                 // If its checked value is true then loop through the inventoryList and store the corresponding dictionary in the selectedItemList.
                 selectedItemList.push(this.itemViaIdGetter.getItemViaId(checkbox.value));
-
             }
-
         });
 
         return selectedItemList;
-
     }
-
 }
 
 class ItemViaIdGetter {
@@ -478,11 +470,8 @@ class ItemViaIdGetter {
                 
                 return this.inventoryList[i];                
             }
-
         };
-
-    } 
-    
+    }   
 }
 
 class RemoveDialogTableController extends TableController {
@@ -532,8 +521,7 @@ class RemoveDialogTableController extends TableController {
         tableRowElement.appendSubElements([itemDaysTilExpiration.getElement()]); 
         
         return tableRowElement.getElement();
-    }
-    
+    }  
 }
 
 class DialogElementRepr extends ElementRepr {
@@ -740,7 +728,7 @@ class ItemFormElementRepr extends ElementRepr {
 
 class AddFormElementRepr extends ItemFormElementRepr {
     
-    constructor() {
+    constructor(inventoryTable) {
         
         super();
 
@@ -753,7 +741,7 @@ class AddFormElementRepr extends ItemFormElementRepr {
         this.itemFormDialogElementRepr.addRemoveEventOnCloseEventListener([{"element": this.element, 
                                                                             "eventType" : "submit", 
                                                                             "eventFunction" : this.addItem}]);
-
+        this.inventoryTable = inventoryTable
     }
 
     addItem(submitEvent) {
@@ -770,10 +758,22 @@ class AddFormElementRepr extends ItemFormElementRepr {
         // Send the data to the server.
         itemPostRequest("http://127.0.0.1:5000/addItem/json", addItemJsObject, "Item addition successful: ").then(response => {
             this.removeSubmitEventListener(this.addItem);
+        }).then( e => {
+            
+            // Request the updated inventory list and update the inventoryTable
+            requestInventoryList().then(response => {
+            
+                const request = {};
+    
+                Object.keys(response).forEach(key => {
+                    request[key] = response[key];
+                });            
+                
+                this.inventoryTable.updateTable(request["inventoryList"]);
+            });
         });
-                          
-    }
 
+    }
 }
 
 class EditFormElementRepr extends ItemFormElementRepr {
@@ -830,6 +830,8 @@ class EditFormElementRepr extends ItemFormElementRepr {
         itemPostRequest("http://127.0.0.1:5000/editItem/json", editItemJsObject, "Item edit successful: ").then(response => {
          
             this.removeSubmitEventListener(this.editItem);
+        }).then(response => {
+            this.callback()
         });
         
     }
@@ -870,6 +872,7 @@ function requestInventoryList() {
     const requestURL = 'http://127.0.0.1:5000/inventoryJSON';
 
     const request = new Request(requestURL);
+
 
     return fetch(request).then((response) => {
 
@@ -927,7 +930,6 @@ function itemPostRequest(route, data, consoleMsg) {
             console.error("Error:", error);
         });
     });
-    
 }
 
 function intialiseTable(inventoryList){
@@ -984,8 +986,8 @@ function intialiseTable(inventoryList){
 
     addItemBtn.addEventListener("click", event => {
         
-        const addFormDialogElementRepr = new AddFormElementRepr();
-
+        const addFormDialogElementRepr = new AddFormElementRepr(inventoryTable);   
+        
     });
 }
 
