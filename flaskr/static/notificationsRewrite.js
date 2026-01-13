@@ -429,7 +429,7 @@ class SelectedItemGetter {
         this.itemViaIdGetter = new ItemViaIdGetter(inventoryList);
         
         this.selectedItemArray = this.getSelectedItems(inventoryList);
-   
+
         this.removeDialogTableController = new RemoveDialogTableController(this.getSelectedItems(), inventoryTable)
     }
 
@@ -464,7 +464,7 @@ class ItemViaIdGetter {
 
     getItemViaId(itemId) {
         // Return the item dictionary containing a given id from an array of dictionaries.
-
+        
         for(let i = 0; i < this.inventoryList.length ; i++) {
 
             if (this.inventoryList[i]['id'] == itemId) {                      
@@ -472,6 +472,7 @@ class ItemViaIdGetter {
                 return this.inventoryList[i];                
             }
         };
+    	console.log(itemId, this.inventoryList);
     }   
 }
 
@@ -537,6 +538,7 @@ class DialogElementRepr extends ElementRepr {
     }
 
     hideDialog() {
+        console.log("HideDialog closed")
         this.element.close();
     }
 }
@@ -561,7 +563,7 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
         this.selectedItemArray = selectedItemArray;
         
         this.inventoryTable = inventoryTable;
-        console.log(this.inventoryTable)
+
         this.removeItems = this.removeItems.bind(this);
         this.hideDialog = this.hideDialog.bind(this);
 
@@ -582,6 +584,8 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
 
     onClose() {
         this.element.addEventListener("close", event=> {
+            console.log("onclose called")
+            this.selectedItemArray = []
             this.closeRemoveSelectedDialogBtn.removeEventListener("click", this.hideDialog);
             this.confirmRemoveSelectedDialogBtn.removeEventListener("click", this.removeItems);
         });
@@ -1008,7 +1012,17 @@ function intialiseTable(inventoryList){
 
     removeSelectedBtn.addEventListener("click", event => {
         // Eventlistener for the remove selected item functionality.
-        const selectedItemGetter = new SelectedItemGetter(inventoryList, inventoryTable) 
+        const request = {};
+        
+        requestInventoryList().then(response => {
+
+            Object.keys(response).forEach(key => {
+                request[key] = response[key];
+            });   
+
+            const selectedItemGetter = new SelectedItemGetter(request["inventoryList"], inventoryTable) 
+        });
+
     });
 
     // Add functionality to the add item button
