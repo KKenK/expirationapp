@@ -541,6 +541,7 @@ class DialogElementRepr extends ElementRepr {
         console.log("HideDialog closed")
         this.element.close();
     }
+    removeDialogBtnEventListeners
 }
 
 class RemoveItemDialogElementRepr extends DialogElementRepr {
@@ -569,7 +570,7 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
 
         this.addConfirmRemoveEventListener();
         this.addCancelRemoveEventListener();
-
+        this.onClose();
         this.showDialog();
 
     }
