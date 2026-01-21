@@ -567,7 +567,7 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
 
         this.removeItems = this.removeItems.bind(this);
         this.hideDialog = this.hideDialog.bind(this);
-
+    
         this.addConfirmRemoveEventListener();
         this.addCancelRemoveEventListener();
         this.onClose();
@@ -584,12 +584,14 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
     }
 
     onClose() {
-        this.element.addEventListener("close", event=> {
-            console.log("onclose called")
-            this.selectedItemArray = []
+        function removeThisDialogsEventListeners() {
             this.closeRemoveSelectedDialogBtn.removeEventListener("click", this.hideDialog);
             this.confirmRemoveSelectedDialogBtn.removeEventListener("click", this.removeItems);
-        });
+            this.element.removeEventListener("close", removeThisDialogsEventListeners);
+        }
+      	removeThisDialogsEventListeners = removeThisDialogsEventListeners.bind(this);            
+      	this.element.addEventListener("close", removeThisDialogsEventListeners);
+    
     }
 
     removeItems() {
