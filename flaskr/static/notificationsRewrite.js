@@ -157,13 +157,16 @@ class InventoryTableElement {
 class CheckboxRelationshipController {
     // Object for managing the interactions between the masterCheckbox object and tableRow checkbox elements.
     masterCheckbox;
+    removeSelectedBtn;
     itemCheckboxeArray;
     checkBoxNo;
     checkedCheckboxCounter;
 
-    constructor(masterCheckbox) {
+    constructor(masterCheckbox, removeSelectedBtn) {
 
         this.masterCheckbox = masterCheckbox;
+        this.removeSelectedBtn = removeSelectedBtn
+        this.removeSelectedBtn.disabled = true
         this.checkBoxNo = 0;
         this.itemCheckboxeArray = [];
         this.checkedCheckboxCounter = 0;
@@ -183,11 +186,13 @@ class CheckboxRelationshipController {
         // Call toggleAllCheckboxes to check/uncheck all table row checkboxes the mastercheckbox is checked/unchecked.
         if (checkedValue == true) {
             this.toggleAllCheckboxes(true);
-            this.checkedCheckboxCounter = this.checkBoxNo;           
+            this.checkedCheckboxCounter = this.checkBoxNo;
+            this.removeSelectedBtn.disabled = false;
         
         } else if (checkedValue == false) {
             this.toggleAllCheckboxes(false) ;
             this.checkedCheckboxCounter = 0;
+            this.removeSelectedBtn.disabled = true;
         }
     
     }
@@ -214,14 +219,17 @@ class CheckboxRelationshipController {
         if (checkboxCheckedValue == false && this.checkedCheckboxCounter != 0) {
             this.masterCheckbox.updateIntermediateState(true);
             this.masterCheckbox.updateCheckedState(false);
+          	this.removeSelectedBtn.disabled = false;
         
         } else if (this.checkedCheckboxCounter == this.checkBoxNo) {
             this.masterCheckbox.updateIntermediateState(false);
             this.masterCheckbox.updateCheckedState(true);
+          	this.removeSelectedBtn.disabled = false;
         
         } else if (this.checkedCheckboxCounter == 0) {
             this.masterCheckbox.updateIntermediateState(false);
             this.masterCheckbox.updateCheckedState(false);
+          	this.removeSelectedBtn.disabled = true;
         };
     
     }
@@ -567,11 +575,11 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
 
         this.removeItems = this.removeItems.bind(this);
         this.hideDialog = this.hideDialog.bind(this);
-    
+
         this.addConfirmRemoveEventListener();
         this.addCancelRemoveEventListener();
         this.onClose();
-        this.showDialog();
+		this.showDialog();
 
     }
 
@@ -585,11 +593,12 @@ class RemoveItemDialogElementRepr extends DialogElementRepr {
 
     onClose() {
         function removeThisDialogsEventListeners() {
+            console.log("onclose called")
             this.closeRemoveSelectedDialogBtn.removeEventListener("click", this.hideDialog);
             this.confirmRemoveSelectedDialogBtn.removeEventListener("click", this.removeItems);
             this.element.removeEventListener("close", removeThisDialogsEventListeners);
         }
-      	removeThisDialogsEventListeners = removeThisDialogsEventListeners.bind(this);            
+      	removeThisDialogsEventListeners = removeThisDialogsEventListeners.bind(this);
       	this.element.addEventListener("close", removeThisDialogsEventListeners);
     
     }
@@ -975,6 +984,8 @@ function intialiseTable(inventoryList){
     
     let checkboxRelationshipController;
 
+    const removeSelectedBtn = document.getElementById("removeSelectedDialogBtn");
+  
     // Create the event listener for when the master select box is ticked.
     if(document.getElementById("masterCheckboxTh") != undefined) {
 
@@ -988,7 +999,7 @@ function intialiseTable(inventoryList){
         
         masterCheckboxTh = new MasterCheckboxThRepr(masterCheckboxTh);
 
-        checkboxRelationshipController = new CheckboxRelationshipController(masterCheckboxTh.masterCheckbox);
+        checkboxRelationshipController = new CheckboxRelationshipController(masterCheckboxTh.masterCheckbox, removeSelectedBtn);
         
         masterCheckboxTh.masterCheckbox.addChangeEventListener(checkboxRelationshipController.masterCheckboxToggle);
     }
@@ -1010,8 +1021,6 @@ function intialiseTable(inventoryList){
     const inventoryTable = new InventoryTableController(checkboxRelationshipController, tableManipulator);
 
     inventoryTable.populateTable(inventoryList);
-
-    const removeSelectedBtn = document.getElementById("removeSelectedDialogBtn");
 
     removeSelectedBtn.addEventListener("click", event => {
         // Eventlistener for the remove selected item functionality.
