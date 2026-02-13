@@ -34,7 +34,7 @@ def inventoryPage():
 
 @bp.route('/inventoryJSON', methods=['GET'])
 def jsonInventoryrequest():
- 
+
     inventoryGetter = initialiseInventoryGetter()
     
     # Return the users inventory
@@ -52,19 +52,4 @@ def jsonInventoryrequest():
 
     jsonInventoryObject = json.JSONEncoder().encode({'hasVisited': session['hasVisited'], 'inventoryList': inventoryList})
 
-    return jsonInventoryObject 
-
-@bp.route('/lastItemJSON', methods=['GET'])
-def lastItemRequest():
-    print('Entering route')
-    itemViaIdRetriever =  item_via_id_retriever.ItemViaIdRetriever(db.DatabaseConnector)
-    daysTilExpirationAdder = days_til_expiration_adder.DaysTilExpirationAdder(days_til_expiration_calculator.DaysTilExpirationCalculator, expired_formatter.ExpiredFormatter)
-    completeItemMaker = complete_item_maker.CompleteItemMaker(item_dictionary_maker.ItemDictionaryMaker, daysTilExpirationAdder)
-
-    lastItem = itemViaIdRetriever.lookupLastItemAdded()
-
-    lastItemDict = completeItemMaker.completeItem(lastItem)
-
-    lastItemDict['expirationDate'] = str(lastItemDict['expirationDate'])
-
-    return json.JSONEncoder().encode(lastItemDict)
+    return jsonInventoryObject
