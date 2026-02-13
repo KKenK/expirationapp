@@ -210,13 +210,12 @@ class CheckboxRelationshipController {
 
         if (checkboxCheckedValue == true) {
             this.checkedCheckboxCounter++;
-            this.masterCheckbox.getElement().indeterminate = true;   
         
         } else if (checkboxCheckedValue == false) {
             this.checkedCheckboxCounter--;
         };
 
-        if (checkboxCheckedValue == false && this.checkedCheckboxCounter != 0) {
+        if (this.checkedCheckboxCounter != 0 && this.checkedCheckboxCounter != this.checkBoxNo) {
             this.masterCheckbox.updateIntermediateState(true);
             this.masterCheckbox.updateCheckedState(false);
           	this.removeSelectedBtn.disabled = false;
