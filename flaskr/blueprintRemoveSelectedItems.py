@@ -31,29 +31,6 @@ def initialise_itemGetter():
 # Create the removeItems blueprint
 bp = Blueprint('blueprintRemoveSelectedItems', __name__, url_prefix='/removeSelected')
 
-@bp.route("/", methods=["POST"])
-def removeSelectedItemsPage():
-    
-    itemGetter = initialise_itemGetter()
-
-    selectedItemIdList = [itemId for itemId in request.form.values()]
-
-    selectedItemsList = itemGetter.getMultipleItems(selectedItemIdList, placeholder_maker.PlaceholderMaker)
-
-    return render_template("removeSelectedConfirmation.html", selectedItemsList=selectedItemsList)
-
-@bp.route("/success", methods=["POST"])
-def selectedItemsRemovedSuccessPage():
-    """Remove selected items from the database and display the success page"""
-
-    selectedItemIds = [(itemId,) for itemId in request.form.values()]
-    
-    inventoryModifier  = inventory_modifier.InventoryModifier(db.DatabaseConnector)
-    
-    inventoryModifier.removeMultipleItems(selectedItemIds)
-
-    return render_template("removeItemSuccessful.html")
-
 @bp.route("/json", methods=["DELETE"])
 def removeSelectedItemsJSON():
     print(removeSelectedItemsJSON)
@@ -68,6 +45,7 @@ def removeSelectedItemsJSON():
     return json.JSONEncoder().encode("Item/items successfully removed from inventory")
 
 @bp.route("/singleJson", methods=["DELETE"])
+
 def removeSingleItemJSON():
     
     selectedItemId = request.get_json()
@@ -80,34 +58,3 @@ def removeSingleItemJSON():
     inventoryModifier.removeItem(selectedItemId)
 
     return json.JSONEncoder().encode("Item %s successfully removed from inventory" % selectedItemId)
-
-@bp.route("/<int:itemId>")
-def removeSingleItemPage(itemId):
-    # Remove item via its delete link
-
-    itemGetter = initialise_itemGetter() 
-    
-    completeItemDict = itemGetter.getItem(itemId)
-    
-    return render_template("removeSingleItem.html", item=completeItemDict)
-
-@bp.route("/itemRemovedSuccessfully", methods=["POST"])
-def itemRemovalSuccessPage():
-    """Remove item and display removal success page"""
-    
-    inventoryModifier  = inventory_modifier.InventoryModifier(db.DatabaseConnector)
-
-    # Remove the item selected from the database
-    inventoryModifier.removeItem(request.form.get("itemId"))
-    
-    return render_template("removeItemSuccessful.html")
-
-
-"""
-@bp.route("/<int:itemId>")
-def removeSingleItemPage(itemId):
-    # Remove item via its delete link
-    item = itemDisplay(itemId)
-
-    return render_template("removeSingleItem.html", item=item)
-"""
