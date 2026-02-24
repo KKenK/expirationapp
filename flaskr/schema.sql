@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS inventory;
-
 CREATE TABLE inventory (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     itemName TEXT NOT NULL,
